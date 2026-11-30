@@ -1,11 +1,12 @@
-// Blog.jsx – Editorial cardiology knowledge base with publication-collage hero, wide lead spread & scrubbed article grid
+// Blog.jsx – Warm-Stone Broadsheet Masthead Hero, Vascular-Flow Monograph Spread & Staggered Knowledge Grid
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SplitHeading from '../../components/motion/SplitHeading';
 import ResponsiveImage from '../../components/common/ResponsiveImage';
-import { animateNumericCounters } from '../../utils/motionHelpers';
+import SectionBackground from '../../components/backgrounds/SectionBackground';
+import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import { BLOG_POSTS } from '../../data/blogData';
 import { CONTACT_INFO } from '../../data/doctorData';
 import './Blog.css';
@@ -32,7 +33,6 @@ export default function Blog() {
     currentPage * POSTS_PER_PAGE
   );
 
-  // Separate lead feature from staggered grid when multiple articles exist
   const hasLeadFeature = currentPosts.length > 1;
   const leadPost = hasLeadFeature ? currentPosts[0] : null;
   const gridPosts = hasLeadFeature ? currentPosts.slice(1) : currentPosts;
@@ -43,88 +43,74 @@ export default function Blog() {
   };
 
   useEffect(() => {
+    const scopeEl = pageRef.current;
+    if (!scopeEl) return undefined;
+
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // ── 1. EDITORIAL CENTERED TYPOGRAPHY HERO — Background image scale + centered typography reveal ──
-        const heroMount = gsap.timeline();
+        // ── 1. WARM-STONE BROADSHEET MASTHEAD HERO — Staggered column reveal + curtain plate ──
+        const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
-          .fromTo('.blog-hero-bg img', { scale: 1.05, opacity: 0.5 }, { scale: 1, opacity: 1, duration: 1.2, ease: 'power3.out' })
-          .fromTo('.blog-hero-overlay', { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power3.out' }, 0.1)
-          .fromTo('.blog-hero-center .section-kicker', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 0.2)
+          .fromTo('.blog-mast-kicker', { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0.04)
           .fromTo(
             '.blog-hero-title .split-word-inner',
-            { yPercent: 120, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.055, ease: 'power3.out' },
-            0.28
+            { yPercent: 110, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.56, stagger: 0.04 },
+            0.08
           )
-          .fromTo('.blog-hero-lead', { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, 0.45)
-          .fromTo('.blog-stat-item', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.48, stagger: 0.08 }, 0.54);
+          .fromTo('.blog-hero-lead', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.2)
+          .fromTo(
+            '.blog-mast-plate',
+            { clipPath: 'inset(0 0 0 100% round 18px)', scale: 1.04, opacity: 0 },
+            { clipPath: 'inset(0 0 0 0% round 18px)', scale: 1, opacity: 1, duration: 0.72 },
+            0.08
+          )
+          .fromTo('.blog-stat-box', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.24);
 
-        animateNumericCounters('.blog-stat-num', {
-          trigger: '.blog-hero-monument',
-          start: 'top 95%',
+        gsap.to('.blog-mast-plate', {
+          y: -22,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.blog-hero-monument',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
         });
 
-        gsap.to('.blog-hero-bg img', {
-          scale: 1.02,
-          duration: 5,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-
-        // ── HERO — Individual element scroll exit/re-entry (repeatable, not pinned) ──
-        const heroHide = gsap.timeline({ paused: true });
-        heroHide
-          .to('.blog-hero-bg img', { opacity: 0.3, scale: 1.05, duration: 0.5 }, 0)
-          .to('.blog-hero-overlay', { opacity: 0.1, duration: 0.5 }, 0)
-          .to('.blog-hero-center .section-kicker', { opacity: 0, y: -30, duration: 0.5 }, 0)
-          .to('.blog-hero-title .split-word-inner', { opacity: 0, yPercent: -60, duration: 0.6, stagger: 0.03 }, 0.05)
-          .to('.blog-hero-lead', { opacity: 0, y: -30, duration: 0.5 }, 0.1)
-          .to('.blog-stat-item', { opacity: 0, y: -30, duration: 0.4, stagger: 0.05 }, 0.15);
-
-        ScrollTrigger.create({
-          trigger: '.blog-hero-monument',
-          start: 'top 85%',
-          end: 'bottom top',
-          onEnter: () => heroHide.reverse(),
-          onLeave: () => heroHide.play(),
-          onEnterBack: () => heroHide.reverse(),
-          onLeaveBack: () => heroHide.play(),
-        });
-
+        // ── Filter bar clean horizontal glide ──
         gsap.fromTo(
           '.blog-filter-bar',
-          { x: -60, opacity: 0.2 },
+          { x: -36 },
           {
             x: 0,
-            opacity: 1,
             ease: 'none',
             scrollTrigger: {
               trigger: '.blog-listing-stage',
               start: 'top 92%',
-              end: 'top 55%',
-              scrub: 0.65,
+              end: 'top 58%',
+              scrub: 0.6,
             },
           }
         );
 
+        // ── 3. CONSULTATION CTA RIBBON ──
         const ctaTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.blog-cta-ribbon',
-            start: 'top 95%',
-            end: 'bottom 10%',
-            scrub: 0.75,
+            start: 'top 92%',
+            end: 'bottom 15%',
+            scrub: 0.65,
           },
         });
         ctaTl
-          .fromTo('.blog-cta-inner > div:first-child', { x: -90, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .fromTo('.blog-cta-inner .btn-clinical', { x: 90, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .to('.blog-cta-inner', { scale: 1, opacity: 1, duration: 0.34 }, 0.38)
-          .to('.blog-cta-inner', { scale: 0.9, y: -24, opacity: 0.32, duration: 0.28 }, 0.72);
-      }, pageRef);
+          .fromTo('.blog-cta-inner > div:first-child', { x: -55 }, { x: 0, duration: 0.4 }, 0)
+          .fromTo('.blog-cta-inner .btn-clinical', { x: 55 }, { x: 0, duration: 0.4 }, 0)
+          .to('.blog-cta-inner', { scale: 1, y: 0, duration: 0.35 }, 0.4)
+          .to('.blog-cta-inner', { scale: 0.96, y: -14, duration: 0.25 }, 0.75);
+      }, scopeEl);
 
       return () => ctx.revert();
     });
@@ -132,8 +118,11 @@ export default function Blog() {
     return () => mm.revert();
   }, []);
 
-  // Lead editorial banner + staggered grid cards
+  // Lead editorial spread + staggered grid cards
   useEffect(() => {
+    const scopeEl = pageRef.current;
+    if (!scopeEl) return undefined;
+
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -141,17 +130,17 @@ export default function Blog() {
         if (document.querySelector('.blog-lead-spread')) {
           gsap.fromTo(
             '.blog-lead-spread',
-            { scale: 0.88, y: 40, opacity: 0.2 },
+            { scale: 0.93, y: 28, clipPath: 'inset(4% 3% 4% 3% round 22px)' },
             {
               scale: 1,
               y: 0,
-              opacity: 1,
+              clipPath: 'inset(0% 0% 0% 0% round 22px)',
               ease: 'none',
               scrollTrigger: {
                 trigger: '.blog-lead-spread',
-                start: 'top 95%',
+                start: 'top 92%',
                 end: 'top 52%',
-                scrub: 0.7,
+                scrub: 0.65,
               },
             }
           );
@@ -159,27 +148,27 @@ export default function Blog() {
 
         const cards = gsap.utils.toArray('.blog-compact-card');
         cards.forEach((card, i) => {
-          const rot = i % 3 === 0 ? -2.2 : i % 3 === 2 ? 2.2 : 0;
+          const rot = i % 3 === 0 ? -1.4 : i % 3 === 2 ? 1.4 : 0;
           const cardTl = gsap.timeline({
             scrollTrigger: {
               trigger: card,
-              start: 'top 96%',
-              end: 'bottom 6%',
-              scrub: 0.75,
+              start: 'top 94%',
+              end: 'bottom 8%',
+              scrub: 0.65,
             },
           });
 
           cardTl
             .fromTo(
               card,
-              { scale: 0.78, y: 55, rotate: rot, opacity: 0.2 },
-              { scale: 1, y: 0, rotate: 0, opacity: 1, duration: 0.34, ease: 'power2.out' },
+              { scale: 0.92, y: 34, rotate: rot },
+              { scale: 1, y: 0, rotate: 0, duration: 0.36, ease: 'power2.out' },
               0
             )
-            .to(card, { scale: 1, y: 0, rotate: 0, opacity: 1, duration: 0.38 }, 0.34)
-            .to(card, { scale: 0.86, y: -26, opacity: 0.3, duration: 0.28, ease: 'power2.in' }, 0.72);
+            .to(card, { scale: 1, y: 0, rotate: 0, duration: 0.36 }, 0.36)
+            .to(card, { scale: 0.95, y: -16, duration: 0.28, ease: 'power2.in' }, 0.72);
         });
-      }, pageRef);
+      }, scopeEl);
 
       ScrollTrigger.refresh();
       return () => ctx.revert();
@@ -190,37 +179,47 @@ export default function Blog() {
 
   return (
     <div ref={pageRef} className="blog-page-root">
-      {/* ── 1. EDITORIAL CENTERED TYPOGRAPHY HERO WITH FEATURED IMAGE ── */}
+      {/* ── 1. LUMINOUS WARM-STONE BROADSHEET MASTHEAD HERO ── */}
       <section className="blog-hero-monument" aria-label="Cardiology Insights & Articles">
-        <div className="blog-hero-bg" aria-hidden="true">
-          <ResponsiveImage
-            src="/images/illustrations/coronary-stent-ivl.webp"
-            alt="Precision Coronary Interventions"
-            priority
-            objectFit="cover"
-            sizes="100vw"
-          />
-        </div>
-        <div className="blog-hero-overlay"></div>
+        <SectionBackground variant="cardiac-particles" theme="light" focalX={0.78} focalY={0.48} />
+
         <div className="container blog-z1">
-          <div className="blog-hero-center">
-            <span className="section-kicker">Clinical Monograph & Editorial Archive</span>
-            <SplitHeading as="h1" className="blog-hero-title" text="Comprehensive Cardiology Knowledge Base" />
-            <p className="blog-hero-lead">
-              Over 50 clinical articles and procedure guides authored by Padma Shri Dr. Praveen Chandra — covering TAVI aortic valves, MitraClip repair, Intravascular Lithotripsy (IVL), and acute cardiac care at Medanta – The Medicity.
-            </p>
-            <div className="blog-hero-stats">
-              <div className="blog-stat-box">
-                <span className="blog-stat-num">{BLOG_POSTS.length}+</span>
-                <span className="blog-stat-lbl">Full Articles</span>
+          <div className="blog-hero-split-grid">
+            <div className="blog-mast-copy">
+              <div className="blog-mast-kicker">
+                Clinical Monograph &amp; Editorial Archive
               </div>
-              <div className="blog-stat-box">
-                <span className="blog-stat-num">30+ Yrs</span>
-                <span className="blog-stat-lbl">Clinical Insight</span>
+              <SplitHeading as="h1" className="blog-hero-title" text="Comprehensive Cardiology Knowledge Base" />
+              <p className="blog-hero-lead">
+                Over 50 clinical articles and procedure guides authored by Padma Shri Dr. Praveen Chandra — covering TAVI aortic valves, MitraClip repair, Intravascular Lithotripsy (IVL), and acute cardiac care at Medanta – The Medicity.
+              </p>
+            </div>
+
+            <div className="blog-mast-ledger-col">
+              <div className="blog-mast-plate">
+                <ResponsiveImage
+                  src="/images/publications/tavi-multidisciplinary-planning.webp"
+                  alt="TAVI and Structural Heart Clinical Publication"
+                  priority
+                  objectFit="cover"
+                  objectPosition="center"
+                  sizes="(max-width: 960px) 92vw, 480px"
+                />
               </div>
-              <div className="blog-stat-box">
-                <span className="blog-stat-num">100%</span>
-                <span className="blog-stat-lbl">Original Text</span>
+
+              <div className="blog-hero-stats">
+                <div className="blog-stat-box">
+                  <span className="blog-stat-num tabular-nums">{BLOG_POSTS.length}+</span>
+                  <span className="blog-stat-lbl">Full Articles</span>
+                </div>
+                <div className="blog-stat-box">
+                  <span className="blog-stat-num tabular-nums">30+ Yrs</span>
+                  <span className="blog-stat-lbl">Clinical Insight</span>
+                </div>
+                <div className="blog-stat-box">
+                  <span className="blog-stat-num tabular-nums">100%</span>
+                  <span className="blog-stat-lbl">Original Text</span>
+                </div>
               </div>
             </div>
           </div>
@@ -229,6 +228,8 @@ export default function Blog() {
 
       {/* ── 2. EDITORIAL LEAD SPREAD + STAGGERED ARTICLE GRID ── */}
       <section className="section blog-listing-stage" aria-label="All Blog Articles">
+        <SectionBackground variant="vascular-flow" theme="light" />
+
         <div className="container blog-z1">
           <div className="blog-filter-bar" role="tablist" aria-label="Filter articles by category">
             {categories.slice(0, 8).map((cat) => (
@@ -245,7 +246,6 @@ export default function Blog() {
             ))}
           </div>
 
-          {/* Wide Editorial Lead Article (breaks uniform card grid) */}
           {leadPost && (
             <article className="blog-lead-spread">
               <div className="blog-lead-media">
@@ -363,7 +363,8 @@ export default function Blog() {
 
       {/* ── 3. CONSULTATION CALLOUT ── */}
       <section className="blog-cta-ribbon" aria-label="Schedule Consultation">
-        <div className="container">
+        <HeartAnimation variant="ecg" color="#7dd3fc" />
+        <div className="container blog-z1">
           <div className="blog-cta-inner">
             <div>
               <h2>Have Questions About a Complex Cardiac Condition?</h2>

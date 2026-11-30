@@ -16,21 +16,24 @@ export function animateNumericCounters(elements, scrollTrigger) {
 
     const [, prefix, numStr, suffix] = match;
     const target = parseInt(numStr.replace(/,/g, ''), 10);
-    if (!Number.isFinite(target) || target <= 0) return;
+    if (!Number.isFinite(target) || target <= 1 || /^(st|nd|rd|th)\b/i.test(suffix)) return;
 
     const useCommas = numStr.includes(',');
     const counter = { value: 0 };
 
     gsap.to(counter, {
       value: target,
-      duration: 1.15,
-      delay: idx * 0.08,
+      duration: 0.9,
+      delay: idx * 0.06,
       ease: 'power2.out',
       scrollTrigger,
       onUpdate: () => {
         const rounded = Math.round(counter.value);
         const formatted = useCommas ? rounded.toLocaleString('en-US') : String(rounded);
         el.textContent = `${prefix}${formatted}${suffix}`;
+      },
+      onComplete: () => {
+        el.textContent = raw;
       },
     });
   });

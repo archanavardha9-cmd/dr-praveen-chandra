@@ -1,4 +1,4 @@
-// Contact.jsx – Dual-image Medanta clinical collage, campus hub, open checklist & international atrium panel
+// Contact.jsx – Luminous Ice-Azure OPD Split Hub, Transit Map Stage, Diagnostic Checklist & 24/7 Emergency Band
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { gsap } from 'gsap';
@@ -6,6 +6,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AppointmentButton from '../../components/common/AppointmentButton';
 import ResponsiveImage from '../../components/common/ResponsiveImage';
 import SplitHeading from '../../components/motion/SplitHeading';
+import SectionBackground from '../../components/backgrounds/SectionBackground';
+import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import { useAutoCycle } from '../../hooks/useAutoCycle';
 import { CONTACT_INFO, DOCTOR } from '../../data/doctorData';
 import './Contact.css';
@@ -56,145 +58,116 @@ export default function Contact() {
   };
 
   useEffect(() => {
+    const scopeEl = pageRef.current;
+    if (!scopeEl) return undefined;
+
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // ── 1. CONTACT HERO — Background image scale + centered typography reveal ──
-        const heroMount = gsap.timeline();
+        // ── 1. LUMINOUS ICE-AZURE SPLIT OPD HERO — Staggered ledger + dual-frame opposing parallax ──
+        const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
-          .fromTo('.cnt-hero-bg img', { scale: 1.05, opacity: 0.5 }, { scale: 1, opacity: 1, duration: 1.2, ease: 'power3.out' })
-          .fromTo('.cnt-hero-overlay', { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power3.out' }, 0.1)
-          .fromTo(
-            '.cnt-hero-kicker-chip',
-            { y: 30, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
-            0.2
-          )
+          .fromTo('.cnt-hero-kicker', { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0.04)
           .fromTo(
             '.cnt-main-title .split-word-inner',
-            { yPercent: 120, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.055, ease: 'power3.out' },
-            0.28
+            { yPercent: 110, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.56, stagger: 0.04 },
+            0.08
           )
-          .fromTo('.cnt-main-lead', { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, 0.45)
-          .fromTo('.cnt-hero-center-actions > *', { scale: 0.86, y: 16, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.55, stagger: 0.1, ease: 'back.out(1.5)' }, 0.55)
-          .fromTo('.cnt-fact-box', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: 'power3.out' }, 0.65);
+          .fromTo('.cnt-main-lead', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.2)
+          .fromTo('.cnt-hero-actions > *', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.26)
+          .fromTo('.cnt-fact-box', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.32)
+          .fromTo(
+            '.cnt-collage-primary',
+            { clipPath: 'inset(0 0 0 100% round 22px)', scale: 1.04, opacity: 0 },
+            { clipPath: 'inset(0 0 0 0% round 22px)', scale: 1, opacity: 1, duration: 0.72 },
+            0.08
+          )
+          .fromTo('.cnt-collage-inset', { y: 26, x: -16, opacity: 0 }, { y: 0, x: 0, opacity: 1, duration: 0.5 }, 0.28);
 
-        gsap.to('.cnt-hero-bg img', {
-          scale: 1.02,
-          duration: 5,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
+        gsap.to('.cnt-collage-primary', {
+          y: -24,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.cnt-hero-stage',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        });
+        gsap.to('.cnt-collage-inset', {
+          y: 20,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.cnt-hero-stage',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
         });
 
-        // ── HERO — Individual element scroll exit/re-entry (repeatable, not pinned) ──
-        const heroHide = gsap.timeline({ paused: true });
-        heroHide
-          .to('.cnt-hero-bg img', { opacity: 0.3, scale: 1.05, duration: 0.5 }, 0)
-          .to('.cnt-hero-overlay', { opacity: 0.1, duration: 0.5 }, 0)
-          .to('.cnt-hero-kicker-chip', { opacity: 0, y: -30, duration: 0.5 }, 0)
-          .to('.cnt-main-title .split-word-inner', { opacity: 0, yPercent: -60, duration: 0.6, stagger: 0.03 }, 0.05)
-          .to('.cnt-main-lead', { opacity: 0, y: -30, duration: 0.5 }, 0.1)
-          .to('.cnt-hero-center-actions > *', { opacity: 0, y: -30, duration: 0.4, stagger: 0.06 }, 0.15)
-          .to('.cnt-fact-box', { opacity: 0, y: -30, duration: 0.4, stagger: 0.05 }, 0.2);
-
-        ScrollTrigger.create({
-          trigger: '.cnt-hero-stage',
-          start: 'top 85%',
-          end: 'bottom top',
-          onEnter: () => heroHide.reverse(),
-          onLeave: () => heroHide.play(),
-          onEnterBack: () => heroHide.reverse(),
-          onLeaveBack: () => heroHide.play(),
-        });
-
-        // ── 2. HOSPITAL HUB & MAP — Opposite corner merge, map growth & split exit ──
+        // ── 2. HOSPITAL HUB & MAP — Horizontal opposing merge & curtain frame ──
         const hubTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.cnt-hub-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 90%',
+            end: 'bottom 10%',
+            scrub: 0.7,
           },
         });
 
         hubTl
-          .fromTo(
-            '.cnt-hub-left .section-heading',
-            { x: -55, opacity: 0.25 },
-            { x: 0, opacity: 1, duration: 0.34, ease: 'power2.out' },
-            0
-          )
-          .fromTo(
-            '.cnt-hub-left',
-            { x: -100, y: 45, opacity: 0.16 },
-            { x: 0, y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
-            0
-          )
+          .fromTo('.cnt-hub-left', { x: -48, y: 20 }, { x: 0, y: 0, duration: 0.36, ease: 'power2.out' }, 0)
           .fromTo(
             '.cnt-hub-right',
-            { x: 105, y: -40, scale: 0.72, opacity: 0.16 },
-            { x: 0, y: 0, scale: 1.01, opacity: 1, duration: 0.36, ease: 'power2.out' },
+            { x: 52, y: -16, scale: 0.92 },
+            { x: 0, y: 0, scale: 1.01, duration: 0.36, ease: 'power2.out' },
             0
           )
-          .to('.cnt-hub-right', { scale: 1, x: 0, y: 0, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.cnt-hub-left', { x: 0, y: 0, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.cnt-hub-left', { x: -65, y: -25, opacity: 0.24, duration: 0.32, ease: 'power2.in' }, 0.68)
-          .to('.cnt-hub-right', { x: 65, y: 25, scale: 0.82, opacity: 0.24, duration: 0.32, ease: 'power2.in' }, 0.68);
+          .to('.cnt-hub-right', { scale: 1, x: 0, y: 0, duration: 0.34 }, 0.36)
+          .to('.cnt-hub-left', { x: -24, duration: 0.3 }, 0.7)
+          .to('.cnt-hub-right', { x: 24, scale: 0.95, duration: 0.3 }, 0.7);
 
-        // ── 3. PRE-VISIT PREPARATION & DUAL-VISUAL GLOBAL CARE PANEL ──
+        // ── 3. PRE-VISIT CHECKLIST & INTERNATIONAL CARE — Curtain uncover ──
         const prepTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.cnt-prep-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 90%',
+            end: 'bottom 10%',
+            scrub: 0.7,
           },
         });
 
         prepTl
-          .fromTo(
-            '.cnt-checklist-col .section-heading',
-            { x: -55, opacity: 0.25 },
-            { x: 0, opacity: 1, duration: 0.34, ease: 'power2.out' },
-            0
-          )
-          .fromTo('.cnt-checklist-col', { x: -90, opacity: 0.16 }, { x: 0, opacity: 1, duration: 0.36, ease: 'power2.out' }, 0)
+          .fromTo('.cnt-checklist-col', { x: -46 }, { x: 0, duration: 0.36, ease: 'power2.out' }, 0)
           .fromTo(
             '.cnt-intl-visual-main',
-            { scale: 0.72, x: 85, opacity: 0.18 },
-            { scale: 1, x: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+            { clipPath: 'inset(6% 6% 6% 6% round 20px)', scale: 0.92, x: 46 },
+            { clipPath: 'inset(0% 0% 0% 0% round 20px)', scale: 1, x: 0, duration: 0.36, ease: 'power2.out' },
             0
           )
-          .fromTo(
-            '.cnt-intl-visual-inset',
-            { x: -45, y: 40, scale: 0.8, opacity: 0.15 },
-            { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.36, ease: 'power2.out' },
-            0.04
-          )
-          .to(['.cnt-checklist-col', '.cnt-intl-visual-main', '.cnt-intl-visual-inset'], { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.cnt-checklist-col', { x: -60, opacity: 0.24, duration: 0.32, ease: 'power2.in' }, 0.68)
-          .to('.cnt-intl-col', { scale: 0.85, y: -35, opacity: 0.24, duration: 0.32, ease: 'power2.in' }, 0.68);
+          .to(['.cnt-checklist-col', '.cnt-intl-visual-main'], { x: 0, scale: 1, duration: 0.34 }, 0.36)
+          .to('.cnt-checklist-col', { x: -22, duration: 0.3 }, 0.7)
+          .to('.cnt-intl-col', { scale: 0.96, y: -18, duration: 0.3 }, 0.7);
 
-        // ── 4. EMERGENCY BAND — Opposing split + Footer handoff recession ──
+        // ── 4. EMERGENCY BAND — Opposing split ──
         const emgTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.cnt-emergency-band',
-            start: 'top 95%',
-            end: 'bottom 10%',
-            scrub: 0.75,
+            start: 'top 92%',
+            end: 'bottom 12%',
+            scrub: 0.65,
           },
         });
         emgTl
-          .fromTo('.cnt-emergency-flex > div:first-child', { x: -85, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .fromTo('.cnt-emergency-flex .btn-clinical', { x: 85, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .to('.cnt-emergency-flex', { scale: 1, opacity: 1, duration: 0.34 }, 0.38)
-          .to('.cnt-emergency-flex', { scale: 0.9, y: -24, opacity: 0.32, duration: 0.28 }, 0.72);
-      }, pageRef);
+          .fromTo('.cnt-emergency-flex > div:first-child', { x: -55 }, { x: 0, duration: 0.4 }, 0)
+          .fromTo('.cnt-emergency-flex .btn-clinical', { x: 55 }, { x: 0, duration: 0.4 }, 0)
+          .to('.cnt-emergency-flex', { scale: 1, y: 0, duration: 0.35 }, 0.4)
+          .to('.cnt-emergency-flex', { scale: 0.96, y: -14, duration: 0.25 }, 0.75);
+      }, scopeEl);
 
-      const timer = setTimeout(() => ScrollTrigger.refresh(), 150);
+      const timer = setTimeout(() => ScrollTrigger.refresh(), 120);
       return () => {
         clearTimeout(timer);
         ctx.revert();
@@ -206,62 +179,89 @@ export default function Contact() {
 
   return (
     <div ref={pageRef} className="contact-root">
-      {/* ── 1. CENTERED CONSULTATION HERO WITH SUBTLE BACKGROUND ── */}
+      {/* ── 1. ARCHITECTURAL LUMINOUS ICE-AZURE OPD SPLIT HUB HERO ── */}
       <section className="cnt-hero-stage" aria-label="Medanta OPD Contact">
-        <div className="cnt-hero-bg" aria-hidden="true">
-          <ResponsiveImage
-            src={DOCTOR.images.consultation}
-            alt="Dr. Praveen Chandra consulting patient"
-            priority
-            objectFit="cover"
-            objectPosition="center 35%"
-            sizes="100vw"
-          />
-        </div>
-        <div className="cnt-hero-overlay"></div>
+        <SectionBackground variant="cardiac-particles" theme="light" focalX={0.72} focalY={0.5} />
+
         <div className="container cnt-z1">
-          <div className="cnt-hero-center">
-            <div className="cnt-hero-kicker-chip">
-              <span className="cnt-chip-dot" aria-hidden="true"></span>
-              {CONTACT_INFO.hospital} · Gurugram
+          <div className="cnt-hero-grid">
+            <div className="cnt-hero-copy">
+              <div className="cnt-hero-kicker">
+                {CONTACT_INFO.hospital} · Sector 38, Gurugram
+              </div>
+              <SplitHeading as="h1" className="cnt-main-title" text="OPD Consultations & Hospital Access" />
+              <p className="cnt-main-lead">
+                Schedule outpatient appointments, complex coronary reviews, or angiogram second opinions directly with Padma Shri Dr. Praveen Chandra.
+              </p>
+
+              <div className="cnt-hero-actions">
+                <AppointmentButton variant="primary" size="lg" label="Book Appointment" />
+                <a href={`tel:${CONTACT_INFO.phones[0]}`} className="btn-clinical btn-clinical--secondary tabular-nums">
+                  Call {CONTACT_INFO.phones[0]}
+                </a>
+              </div>
+
+              <dl className="cnt-quick-facts">
+                <div className="cnt-fact-box">
+                  <dt>Direct OPD Lines</dt>
+                  <dd className="tabular-nums">
+                    <a href={`tel:${CONTACT_INFO.phones[0]}`}>{CONTACT_INFO.phones[0]}</a>
+                    {' · '}
+                    <a href={`tel:${CONTACT_INFO.phones[1]}`}>{CONTACT_INFO.phones[1]}</a>
+                  </dd>
+                </div>
+                <div className="cnt-fact-box">
+                  <dt>Clinical Email</dt>
+                  <dd>
+                    <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
+                  </dd>
+                </div>
+                <div className="cnt-fact-box">
+                  <dt>24/7 Cardiac Emergency</dt>
+                  <dd className="tabular-nums">
+                    Helpline {CONTACT_INFO.emergencyLine} · {CONTACT_INFO.hospitalBoard}
+                  </dd>
+                </div>
+              </dl>
             </div>
-            <SplitHeading as="h1" className="cnt-main-title" text="OPD Consultations & Hospital Access" />
-            <p className="cnt-main-lead">
-              Schedule outpatient appointments or angiogram second opinions with Dr. Praveen Chandra.
-            </p>
-            <div className="cnt-hero-center-actions">
-              <AppointmentButton variant="primary" size="lg" label="Book Appointment" />
-              <a href={`tel:${CONTACT_INFO.phones[0]}`} className="btn-clinical btn-clinical--secondary tabular-nums">
-                Call {CONTACT_INFO.phones[0]}
-              </a>
+
+            <div className="cnt-hero-collage" aria-hidden="true">
+              <div className="cnt-collage-primary">
+                <ResponsiveImage
+                  src="/images/medical/medanta-gurugram-facility.webp"
+                  alt="Medanta – The Medicity Gurugram"
+                  priority
+                  objectFit="cover"
+                  objectPosition="center"
+                  sizes="(max-width: 960px) 92vw, 540px"
+                />
+                <span className="cnt-collage-caption">Medanta Heart Institute · Gurugram</span>
+              </div>
+              <div className="cnt-collage-inset">
+                <div className="cnt-inset-thumb">
+                  <ResponsiveImage
+                    src={DOCTOR.images.consultation}
+                    alt="Outpatient clinical review"
+                    priority
+                    objectFit="cover"
+                    objectPosition="center 25%"
+                    sizes="240px"
+                  />
+                </div>
+                <div className="cnt-inset-meta">
+                  <span className="cnt-inset-tag">Department of Cardiology</span>
+                  <p>Chairman – Interventional Cardiology &amp; Structural Heart</p>
+                </div>
+              </div>
             </div>
-            <dl className="cnt-quick-facts">
-              <div className="cnt-fact-box">
-                <dt>Direct OPD Lines</dt>
-                <dd className="tabular-nums">
-                  <a href={`tel:${CONTACT_INFO.phones[0]}`}>{CONTACT_INFO.phones[0]}</a> ·{' '}
-                  <a href={`tel:${CONTACT_INFO.phones[1]}`}>{CONTACT_INFO.phones[1]}</a>
-                </dd>
-              </div>
-              <div className="cnt-fact-box">
-                <dt>Clinical Email</dt>
-                <dd>
-                  <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
-                </dd>
-              </div>
-              <div className="cnt-fact-box">
-                <dt>24/7 Cardiac Emergency</dt>
-                <dd className="tabular-nums">
-                  Medanta Helpline {CONTACT_INFO.emergencyLine} · Board {CONTACT_INFO.hospitalBoard}
-                </dd>
-              </div>
-            </dl>
           </div>
         </div>
       </section>
 
       {/* ── 2. INTERACTIVE CAMPUS MAP & AUTO-CYCLING TRANSIT STAGE ── */}
       <section className="section cnt-hub-stage" aria-label="Campus Location and Transit">
+        <SectionBackground variant="vascular-flow" theme="light" />
+
         <div className="container cnt-z1">
           <div className="cnt-hub-grid">
             <div className="cnt-hub-left">
@@ -338,8 +338,10 @@ export default function Contact() {
         </div>
       </section>
 
-      {/* ── 3. PRE-VISIT CHECKLIST & DUAL-VISUAL INTERNATIONAL CARE PANEL ── */}
+      {/* ── 3. PRE-VISIT CHECKLIST & DUAL-VISUAL GLOBAL CARE PANEL ── */}
       <section className="section cnt-prep-stage" aria-label="Consultation Checklist">
+        <SectionBackground variant="valve-harmonics" theme="light" />
+
         <div className="container cnt-z1">
           <div className="cnt-prep-grid">
             <div className="cnt-checklist-col">
@@ -400,7 +402,8 @@ export default function Contact() {
 
       {/* ── 4. 24/7 EMERGENCY BAND ── */}
       <section className="cnt-emergency-band" aria-label="24/7 Emergency Heart Line">
-        <div className="container">
+        <HeartAnimation variant="ecg" color="#f0c975" />
+        <div className="container cnt-z1">
           <div className="cnt-emergency-flex">
             <div>
               <span className="cnt-emg-kicker">Acute Chest Pain or Suspected Heart Attack</span>

@@ -1,4 +1,4 @@
-// Home.jsx – Multi-image editorial compositions, noticeable medical ECG heartbeat, & scroll-scrubbed stage transformations
+// Home.jsx – Multi-layer asymmetric hero, scroll-controlled particle/vascular backdrops & distinct section choreographies
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,6 +8,8 @@ import AppointmentButton from '../../components/common/AppointmentButton';
 import VideoModal from '../../components/media/VideoModal';
 import SplitHeading from '../../components/motion/SplitHeading';
 import ResponsiveImage from '../../components/common/ResponsiveImage';
+import SectionBackground from '../../components/backgrounds/SectionBackground';
+import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import { useAutoCycle } from '../../hooks/useAutoCycle';
 import { animateNumericCounters } from '../../utils/motionHelpers';
 import {
@@ -28,8 +30,8 @@ const HERO_SLIDES = [
     label: 'Chairman, Medanta',
     caption: 'Dr. Praveen Chandra — Chairman, Interventional Cardiology',
     image: DOCTOR.images.hero,
-    companionTop: DOCTOR.images.cathLab,
-    companionBottom: DOCTOR.images.awardPodium,
+    companion: DOCTOR.images.cathLab,
+    companionLabel: 'Medanta Cath Lab, Gurugram',
   },
   {
     id: 'padma',
@@ -37,8 +39,8 @@ const HERO_SLIDES = [
     label: 'Padma Shri 2016',
     caption: 'Conferred the Padma Shri by the President of India (2016)',
     image: DOCTOR.images.awardPodium,
-    companionTop: DOCTOR.images.hero,
-    companionBottom: DOCTOR.images.speaking,
+    companion: DOCTOR.images.hero,
+    companionLabel: 'Rashtrapati Bhavan Investiture',
   },
   {
     id: 'cathlab',
@@ -46,8 +48,8 @@ const HERO_SLIDES = [
     label: 'Cath Lab Pioneer',
     caption: 'Leading complex coronary & structural heart procedures',
     image: DOCTOR.images.cathLab,
-    companionTop: DOCTOR.images.consultation,
-    companionBottom: DOCTOR.images.hero,
+    companion: DOCTOR.images.consultation,
+    companionLabel: 'Structural Heart Program',
   },
 ];
 
@@ -93,7 +95,7 @@ const LEGACY_COLLAGE = [
 const SPOTLIGHT_VIDEOS = MEDIA_VIDEOS.slice(0, 4);
 
 export default function Home() {
-  const heroCycle = useAutoCycle(HERO_SLIDES.length, 4000);
+  const heroCycle = useAutoCycle(HERO_SLIDES.length, 4600);
   const anatomyCycle = useAutoCycle(ANATOMY_HOTSPOTS.length, 5500);
   const deviceCycle = useAutoCycle(DEVICES_SHOWCASE.length, 5500);
   const legacyCycle = useAutoCycle(LEGACY_COLLAGE.length, 5200);
@@ -111,266 +113,211 @@ export default function Home() {
   const currentVideo = SPOTLIGHT_VIDEOS[videoCycle.activeIndex];
 
   useEffect(() => {
+    const scopeEl = homeRef.current;
+    if (!scopeEl) return undefined;
+
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // ── 1. HERO SECTION — Centered circular portrait composition + ECG pulse ──
-        const heroMount = gsap.timeline();
+        // ── 1. HERO ENTRANCE — Split directional meeting + crisp above-the-fold timing ──
+        const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
+          .fromTo('.hero-sapphire-wedge', { xPercent: 18, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.65 }, 0)
+          .fromTo('.hero-editorial-kicker', { x: -32, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0.04)
           .fromTo(
-            '.hero-azure-wedge',
-            { xPercent: 45, opacity: 0 },
-            { xPercent: 0, opacity: 1, duration: 1.0, ease: 'power3.out' }
+            '.hero-editorial-title .split-word-inner',
+            { yPercent: 110, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.55, stagger: 0.035 },
+            0.08
+          )
+          .fromTo('.hero-editorial-lead', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45 }, 0.24)
+          .fromTo(
+            '.hero-editorial-actions > *',
+            { y: 16, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.42, stagger: 0.08 },
+            0.3
+          )
+          .fromTo('.hero-ledger-cell', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.36)
+          .fromTo(
+            '.hero-visual-stack',
+            { x: 48, scale: 0.94, opacity: 0 },
+            { x: 0, scale: 1, opacity: 1, duration: 0.65 },
+            0.12
           )
           .fromTo(
-            '.hero-center-kicker',
-            { y: 30, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
-            0.1
-          )
-          .fromTo(
-            '.hero-center-title .split-word-inner',
-            { yPercent: 120, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.05, ease: 'power3.out' },
-            0.15
-          )
-          .fromTo(
-            '.hero-center-lead',
-            { y: 25, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
-            0.35
-          )
-          .fromTo(
-            '.hero-portrait-main',
-            { scale: 0.7, y: 40, opacity: 0 },
-            { scale: 1, y: 0, opacity: 1, duration: 0.9, ease: 'back.out(1.4)' },
-            0.25
-          )
-          .fromTo(
-            '.hero-center-actions > *',
-            { scale: 0.84, y: 18, opacity: 0 },
-            { scale: 1, y: 0, opacity: 1, duration: 0.55, stagger: 0.1, ease: 'back.out(1.6)' },
-            0.55
-          )
-          .fromTo(
-            '.hero-center-metric-row',
-            { y: 20, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' },
-            0.65
+            '.hero-companion-inset',
+            { x: -26, y: 24, opacity: 0 },
+            { x: 0, y: 0, opacity: 1, duration: 0.55 },
+            0.32
           );
 
-        animateNumericCounters('.hero-center-metric-val', {
+        animateNumericCounters('.hero-ledger-val', {
           trigger: '.home-hero-stage',
           start: 'top 95%',
         });
 
-        // Subtle continuous floating motion after hero settles
-        gsap.to('.hero-portrait-frame-inner img', {
-          y: -8,
-          duration: 3.8,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          delay: 1.15,
+        // Hero gentle scroll-out parallax separation (reversible on scroll back up)
+        gsap.to('.hero-visual-stack', {
+          y: -34,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.home-hero-stage',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        });
+        gsap.to('.hero-companion-inset', {
+          y: 26,
+          x: -14,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.home-hero-stage',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
         });
 
-        // ── HERO — Individual element scroll exit/re-entry (repeatable, not pinned) ──
-        const heroHide = gsap.timeline({ paused: true });
-        heroHide
-          .to('.hero-center-kicker', { opacity: 0, y: -30, duration: 0.5 }, 0)
-          .to('.hero-center-title .split-word-inner', { opacity: 0, yPercent: -60, duration: 0.6, stagger: 0.03 }, 0.05)
-          .to('.hero-center-lead', { opacity: 0, y: -30, duration: 0.5 }, 0.1)
-          .to('.hero-portrait-main', { opacity: 0.3, scale: 0.85, duration: 0.5 }, 0.15)
-          .to('.hero-center-actions > *', { opacity: 0, y: -30, duration: 0.4, stagger: 0.06 }, 0.2)
-          .to('.hero-center-metric-row', { opacity: 0, y: -30, duration: 0.5 }, 0.25)
-          .to('.hero-azure-wedge', { opacity: 0.2, scale: 0.95, duration: 0.5 }, 0);
-
-        ScrollTrigger.create({
-          trigger: '.home-hero-stage',
-          start: 'top 85%',
-          end: 'bottom top',
-          onEnter: () => heroHide.reverse(),
-          onLeave: () => heroHide.play(),
-          onEnterBack: () => heroHide.reverse(),
-          onLeaveBack: () => heroHide.play(),
-        });
-
-        // ── 2. ANATOMY STAGE — 3-Zone Sapphire Contrast Stage + growth + clean recede ──
+        // ── 2. ANATOMY STAGE — Iris clip-path uncover + orbital ring scale + diagonal split ──
         const anatTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-anatomy-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 88%',
+            end: 'bottom 12%',
+            scrub: 0.75,
+            invalidateOnRefresh: true,
           },
         });
 
         anatTl
+          .fromTo('.anat-section-header .section-heading', { x: -48 }, { x: 0, duration: 0.32, ease: 'power2.out' }, 0)
+          .fromTo('.anat-section-header .section-lead', { x: 48 }, { x: 0, duration: 0.32, ease: 'power2.out' }, 0)
           .fromTo(
-            '.anat-section-header .section-heading',
-            { x: -70, color: '#8ac2e8', opacity: 0.25 },
-            { x: 0, color: '#ffffff', opacity: 1, duration: 0.34, ease: 'power2.out' },
+            '.anatomy-circle-backdrop',
+            { scale: 0.55, rotate: -18 },
+            { scale: 1.05, rotate: 0, duration: 0.36, ease: 'power2.out' },
             0
           )
-          .fromTo('.anat-section-header .section-lead', { x: 75, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.34 }, 0)
-          .fromTo('.anatomy-circle-backdrop', { scale: 0.28, opacity: 0.1 }, { scale: 1.04, opacity: 1, duration: 0.36 }, 0)
           .fromTo(
             '.anatomy-image-holder',
-            { scale: 0.58, y: 75, rotate: -5, opacity: 0.15 },
-            { scale: 1.03, y: 0, rotate: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+            { clipPath: 'circle(24% at 50% 50%)', scale: 0.88, y: 36 },
+            { clipPath: 'circle(75% at 50% 50%)', scale: 1, y: 0, duration: 0.36, ease: 'power2.out' },
             0
-          )
-          .fromTo(
-            '.anat-pin-btn',
-            { scale: 0, xPercent: -50, yPercent: -50, opacity: 0 },
-            { scale: 1, xPercent: -50, yPercent: -50, opacity: 1, duration: 0.22, stagger: 0.03, clearProps: 'transform', ease: 'back.out(1.8)' },
-            0.14
           )
           .fromTo(
             '.anatomy-dynamic-stage',
-            { x: 105, scale: 0.86, opacity: 0.15 },
-            { x: 0, scale: 1, opacity: 1, duration: 0.36, ease: 'power2.out' },
+            { x: 64, y: 24 },
+            { x: 0, y: 0, duration: 0.36, ease: 'power2.out' },
             0.03
           )
-          .fromTo('.anatomy-zone-rail', { y: 55, opacity: 0.15 }, { y: 0, opacity: 1, duration: 0.32 }, 0.06)
-          // Plateau
-          .to('.anatomy-image-holder', { scale: 1, y: 0, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.anatomy-dynamic-stage', { x: 0, scale: 1, opacity: 1, duration: 0.32 }, 0.36)
-          // Exit shrink
-          .to('.anatomy-diagram-stage', { scale: 0.76, y: -55, opacity: 0.2, duration: 0.32, ease: 'power2.in' }, 0.68)
-          .to('.anatomy-dynamic-stage', { x: 75, y: -30, opacity: 0.2, duration: 0.32, ease: 'power2.in' }, 0.68)
-          .to('.anatomy-zone-rail', { y: -24, opacity: 0.18, duration: 0.32, ease: 'power2.in' }, 0.68);
+          .fromTo('.anatomy-zone-rail', { y: 36 }, { y: 0, duration: 0.32 }, 0.05)
+          .to('.anatomy-image-holder', { scale: 1, y: 0, duration: 0.34 }, 0.36)
+          .to('.anatomy-diagram-stage', { y: -28, scale: 0.94, duration: 0.3, ease: 'power1.in' }, 0.7)
+          .to('.anatomy-dynamic-stage', { x: 32, y: -18, duration: 0.3, ease: 'power1.in' }, 0.7);
 
-        // ── 3. DEVICES MULTI-IMAGE GALLERY — Asymmetric 3-Frame Composition + Inverse Scroll Transformation ──
+        // ── 3. DEVICES GALLERY — Spatial Triptych gliding along horizontal vector ──
         const devTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-devices-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 88%',
+            end: 'bottom 12%',
+            scrub: 0.75,
+            invalidateOnRefresh: true,
           },
         });
 
         devTl
-          .fromTo('.dev-wide-header .section-heading', { y: -32, color: '#6c87a1' }, { y: 0, color: '#09223a', duration: 0.32 }, 0)
-          .fromTo('.dev-horizontal-tabs', { y: 28, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.32 }, 0.03)
-          .fromTo(
-            '.dev-gallery-primary',
-            { scale: 0.66, y: 65, opacity: 0.18 },
-            { scale: 1.03, y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
-            0
-          )
+          .fromTo('.dev-wide-header .section-heading', { y: -24 }, { y: 0, duration: 0.3 }, 0)
+          .fromTo('.dev-horizontal-tabs', { y: 24 }, { y: 0, duration: 0.3 }, 0.03)
+          .fromTo('.dev-gallery-primary', { scale: 0.88, y: 40 }, { scale: 1.02, y: 0, duration: 0.36, ease: 'power2.out' }, 0)
           .fromTo(
             '.dev-gallery-side-left',
-            { x: -120, y: 45, scale: 0.72, rotate: -4, opacity: 0.15 },
-            { x: 0, y: 0, scale: 0.96, rotate: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
-            0.04
+            { x: -72, y: 28, rotate: -3.5 },
+            { x: 0, y: 0, rotate: 0, duration: 0.36, ease: 'power2.out' },
+            0.03
           )
           .fromTo(
             '.dev-gallery-side-right',
-            { x: 120, y: -45, scale: 0.72, rotate: 4, opacity: 0.15 },
-            { x: 0, y: 0, scale: 0.96, rotate: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
-            0.04
+            { x: 72, y: -28, rotate: 3.5 },
+            { x: 0, y: 0, rotate: 0, duration: 0.36, ease: 'power2.out' },
+            0.03
           )
-          // Inverse scroll prominence transform during progression
-          .to('.dev-gallery-primary', { scale: 0.97, y: 0, duration: 0.32 }, 0.36)
-          .to('.dev-gallery-side-left', { scale: 1.05, x: 10, duration: 0.32 }, 0.36)
-          .to('.dev-gallery-side-right', { scale: 1.05, x: -10, duration: 0.32 }, 0.36)
-          // Exit split sweep
-          .to('.dev-gallery-side-left', { x: -95, y: -35, scale: 0.78, opacity: 0.2, duration: 0.32, ease: 'power2.in' }, 0.68)
-          .to('.dev-gallery-primary', { scale: 0.8, y: -45, opacity: 0.2, duration: 0.32, ease: 'power2.in' }, 0.68)
-          .to('.dev-gallery-side-right', { x: 95, y: 35, scale: 0.78, opacity: 0.2, duration: 0.32, ease: 'power2.in' }, 0.68);
+          .to('.dev-gallery-primary', { scale: 1, duration: 0.32 }, 0.36)
+          .to('.dev-gallery-side-left', { x: -38, y: -18, rotate: -1.5, duration: 0.32 }, 0.68)
+          .to('.dev-gallery-side-right', { x: 38, y: 18, rotate: 1.5, duration: 0.32 }, 0.68);
 
-        // ── 4. LEGACY 4-PHOTO EDITORIAL COLLAGE — 4-Corner Diagonal Convergence ──
+        // ── 4. LEGACY 4-PHOTO MOSAIC — Converges inward from 4 corners & fans back out on scroll reversal ──
         const legTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-legacy-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.82,
+            start: 'top 90%',
+            end: 'bottom 10%',
+            scrub: 0.78,
+            invalidateOnRefresh: true,
           },
         });
 
         legTl
-          .fromTo('.leg-section-header', { y: -35, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.32 }, 0)
-          .fromTo('.collage-tile-0', { x: -110, y: -60, scale: 0.72, rotate: -3, opacity: 0.15 }, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.36 }, 0)
-          .fromTo('.collage-tile-1', { x: 110, y: -55, scale: 0.74, rotate: 3, opacity: 0.15 }, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.36 }, 0.04)
-          .fromTo('.collage-tile-2', { x: -90, y: 70, scale: 0.74, rotate: 2.5, opacity: 0.15 }, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.36 }, 0.06)
-          .fromTo('.collage-tile-3', { x: 95, y: 70, scale: 0.72, rotate: -2.5, opacity: 0.15 }, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.36 }, 0.08)
-          .fromTo('.legacy-editorial-rail', { y: 50, opacity: 0.15 }, { y: 0, opacity: 1, duration: 0.34 }, 0.05)
-          // Plateau
-          .to('.collage-tile, .legacy-editorial-rail', { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.32 }, 0.36)
-          // Part & recede into dark Cinema stage
-          .to('.collage-tile-0', { x: -80, y: -40, scale: 0.8, opacity: 0.2, duration: 0.32 }, 0.68)
-          .to('.collage-tile-1', { x: 80, y: -40, scale: 0.8, opacity: 0.2, duration: 0.32 }, 0.68)
-          .to('.collage-tile-2, .collage-tile-3', { y: 40, scale: 0.82, opacity: 0.2, duration: 0.32 }, 0.68)
-          .to('.legacy-editorial-rail', { y: 35, opacity: 0.2, duration: 0.32 }, 0.68);
+          .fromTo('.leg-section-header', { y: -24 }, { y: 0, duration: 0.3 }, 0)
+          .fromTo('.collage-tile-0', { x: -64, y: -42, rotate: -2.4, scale: 0.9 }, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36 }, 0)
+          .fromTo('.collage-tile-1', { x: 64, y: -38, rotate: 2.2, scale: 0.9 }, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36 }, 0.03)
+          .fromTo('.collage-tile-2', { x: -52, y: 46, rotate: 2, scale: 0.9 }, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36 }, 0.05)
+          .fromTo('.collage-tile-3', { x: 56, y: 46, rotate: -2, scale: 0.9 }, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36 }, 0.07)
+          .fromTo('.legacy-editorial-rail', { y: 34 }, { y: 0, duration: 0.32 }, 0.04)
+          .to('.collage-tile', { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.32 }, 0.36)
+          .to('.collage-tile-0', { x: -42, y: -24, scale: 0.94, duration: 0.32 }, 0.68)
+          .to('.collage-tile-1', { x: 42, y: -24, scale: 0.94, duration: 0.32 }, 0.68)
+          .to('.collage-tile-2', { x: -32, y: 22, scale: 0.94, duration: 0.32 }, 0.68)
+          .to('.collage-tile-3', { x: 32, y: 22, scale: 0.94, duration: 0.32 }, 0.68);
 
-        // ── 5. CLINICAL CINEMA — Full-Width Dark Theater Stage + Horizontal Filmstrip Sweep ──
+        // ── 5. CLINICAL CINEMA — Widescreen curtain wipe + horizontal filmstrip glide ──
         const cinTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-cinema-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 90%',
+            end: 'bottom 10%',
+            scrub: 0.78,
+            invalidateOnRefresh: true,
           },
         });
 
         cinTl
-          .fromTo('.cin-section-header', { y: -35, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.32 }, 0)
+          .fromTo('.cin-section-header', { y: -22 }, { y: 0, duration: 0.3 }, 0)
           .fromTo(
             '.cinema-widescreen-player',
-            { scale: 0.62, y: 65, opacity: 0.18 },
-            { scale: 1.02, y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+            { clipPath: 'inset(0 12% 0 12% round 24px)', scale: 0.92, y: 34 },
+            { clipPath: 'inset(0 0% 0 0% round 24px)', scale: 1, y: 0, duration: 0.38, ease: 'power2.out' },
             0
           )
           .fromTo(
             '.cinema-filmstrip-item',
-            { x: 110, scale: 0.85, opacity: 0.15 },
-            { x: 0, scale: 1, opacity: 1, duration: 0.32, stagger: 0.04, ease: 'power2.out' },
+            { x: 68, y: 18 },
+            { x: 0, y: 0, duration: 0.34, stagger: 0.045, ease: 'power2.out' },
             0.05
           )
-          // Plateau
-          .to('.cinema-widescreen-player', { scale: 1, y: 0, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.cinema-filmstrip-item', { x: 0, scale: 1, opacity: 1, duration: 0.32 }, 0.36)
-          // Exit shrink
-          .to('.cinema-widescreen-player', { scale: 0.78, y: -45, opacity: 0.2, duration: 0.32, ease: 'power2.in' }, 0.68)
-          .to('.cinema-filmstrip-row', { x: -75, opacity: 0.2, duration: 0.32, ease: 'power2.in' }, 0.68);
+          .to('.cinema-widescreen-player', { scale: 1, y: 0, duration: 0.32 }, 0.38)
+          .to('.cinema-widescreen-player', { scale: 0.94, y: -22, duration: 0.3 }, 0.7)
+          .to('.cinema-filmstrip-row', { x: -36, duration: 0.3 }, 0.7);
 
-        // ── 6. CONSULTATION RIBBON — Scrubbed ECG draw & Footer Handoff ──
-        gsap.fromTo(
-          '.consult-ecg-path',
-          { strokeDashoffset: 900 },
-          {
-            strokeDashoffset: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.home-consult-ribbon',
-              start: 'top 96%',
-              end: 'bottom 55%',
-              scrub: 0.6,
-            },
-          }
-        );
-
+        // ── 6. CONSULTATION RIBBON — Opposing horizontal meet ──
         const ribbonTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-consult-ribbon',
-            start: 'top 95%',
-            end: 'bottom 10%',
-            scrub: 0.75,
+            start: 'top 94%',
+            end: 'bottom 20%',
+            scrub: 0.7,
+            invalidateOnRefresh: true,
           },
         });
         ribbonTl
-          .fromTo('.consult-ribbon-copy', { x: -95, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .fromTo('.consult-ribbon-actions', { x: 95, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .to('.consult-ribbon-flex', { scale: 1, opacity: 1, duration: 0.34 }, 0.38)
-          .to('.consult-ribbon-flex', { scale: 0.91, y: -24, opacity: 0.32, duration: 0.28 }, 0.72);
-      }, homeRef);
+          .fromTo('.consult-ribbon-copy', { x: -56 }, { x: 0, duration: 0.45 }, 0)
+          .fromTo('.consult-ribbon-actions', { x: 56 }, { x: 0, duration: 0.45 }, 0)
+          .to('.consult-ribbon-flex', { y: 0, duration: 0.55 }, 0.45);
+      }, scopeEl);
 
-      // Refresh triggers after layout settles so hero ScrollTriggers calculate correct positions
-      const timer = setTimeout(() => ScrollTrigger.refresh(), 150);
+      const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
       return () => {
         clearTimeout(timer);
         ctx.revert();
@@ -382,127 +329,133 @@ export default function Home() {
 
   return (
     <div ref={homeRef} className="home-root">
-      {/* ── 1. CENTERED CIRCULAR PORTRAIT HERO WITH ECG BACKDROP ── */}
+      {/* ── 1. ASYMMETRIC SPLIT-AXIS PANORAMA HERO WITH SCROLL-REACTIVE PARTICLES ── */}
       <section className="home-hero-stage" aria-label="Introduction">
-        <div className="hero-azure-wedge" aria-hidden="true" />
-
-        {/* Medical Heartbeat ECG & Cardiac Rhythm Layer */}
-        <div className="hero-ecg-backdrop" aria-hidden="true">
-          <div className="hero-ecg-grid" />
-          <svg
-            className="hero-ecg-svg"
-            viewBox="0 0 1440 120"
-            preserveAspectRatio="none"
-          >
-            <defs>
-              <linearGradient id="heroEcgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="rgba(0, 91, 148, 0.05)" />
-                <stop offset="35%" stopColor="#005b94" />
-                <stop offset="65%" stopColor="#097c7c" />
-                <stop offset="100%" stopColor="rgba(9, 124, 124, 0.08)" />
-              </linearGradient>
-              <filter id="ecgGlow" x="-10%" y="-40%" width="120%" height="180%">
-                <feGaussianBlur stdDeviation="2.5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
-            <path
-              className="hero-ecg-baseline"
-              d="M0,72 L160,72 L178,61 L194,72 L236,72 L250,90 L268,18 L286,98 L302,60 L318,72 L520,72 L538,61 L554,72 L596,72 L610,90 L628,18 L646,98 L662,60 L678,72 L890,72 L908,61 L924,72 L966,72 L980,90 L998,18 L1016,98 L1032,60 L1048,72 L1260,72 L1278,61 L1294,72 L1336,72 L1350,90 L1368,18 L1386,98 L1402,60 L1418,72 L1440,72"
-              fill="none"
-              stroke="rgba(0, 91, 148, 0.16)"
-              strokeWidth="1.6"
-            />
-
-            <path
-              className="hero-ecg-pulse-trace"
-              d="M0,72 L160,72 L178,61 L194,72 L236,72 L250,90 L268,18 L286,98 L302,60 L318,72 L520,72 L538,61 L554,72 L596,72 L610,90 L628,18 L646,98 L662,60 L678,72 L890,72 L908,61 L924,72 L966,72 L980,90 L998,18 L1016,98 L1032,60 L1048,72 L1260,72 L1278,61 L1294,72 L1336,72 L1350,90 L1368,18 L1386,98 L1402,60 L1418,72 L1440,72"
-              fill="none"
-              stroke="url(#heroEcgGrad)"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              filter="url(#ecgGlow)"
-            />
-          </svg>
-        </div>
+        <SectionBackground
+          variant="cardiac-particles"
+          theme="light"
+          focalX={0.74}
+          focalY={0.48}
+          density={1.1}
+          showEcgTrace
+        />
+        <div className="hero-sapphire-wedge" aria-hidden="true" />
 
         <div className="container home-z1">
-          <div className="hero-center-stage">
-            {/* Kicker badge */}
-            <div className="hero-center-kicker">
-              <span className="hero-center-kicker-dot" aria-hidden="true"></span>
-              Padma Shri 2016 · Chairman, Interventional Cardiology
-            </div>
-
-            {/* Main Headline */}
-            <SplitHeading
-              as="h1"
-              className="hero-center-title"
-              text="Non-Surgical Heart Valve &amp; Coronary Care"
-            />
-
-            {/* Short Lead */}
-            <p className="hero-center-lead">
-              Dr. Praveen Chandra leads structural heart interventions at Medanta – The Medicity, Gurugram.
-            </p>
-
-            {/* Circular Portrait Composition - Single Central Image */}
-            <div className="hero-portrait-composition">
-              <div className="hero-portrait-main">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentHero.id}
-                    className="hero-portrait-frame-inner"
-                    initial={{ opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 1.05 }}
-                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <ResponsiveImage
-                      src={currentHero.image}
-                      alt={currentHero.caption}
-                      priority
-                      objectFit="cover"
-                      objectPosition="center"
-                      sizes="(max-width: 600px) 80vw, 420px"
-                    />
-                  </motion.div>
-                </AnimatePresence>
+          <div className="hero-split-grid">
+            <div className="hero-editorial-col">
+              <div className="hero-editorial-kicker">
+                Padma Shri 2016 · Chairman, Interventional Cardiology
               </div>
+
+              <SplitHeading
+                as="h1"
+                className="hero-editorial-title"
+                text="Non-Surgical Heart Valve & Coronary Care"
+              />
+
+              <p className="hero-editorial-lead">
+                Dr. Praveen Chandra leads structural heart interventions at Medanta – The Medicity, Gurugram — pioneering TAVI valve replacement, MitraClip repair, and complex coronary angioplasty in India.
+              </p>
+
+              <div className="hero-editorial-actions">
+                <AppointmentButton variant="primary" size="lg" label="Book Appointment" />
+                <Link to="/treatments" className="btn-clinical btn-clinical--secondary">
+                  Explore Procedures →
+                </Link>
+              </div>
+
+              <dl className="hero-editorial-ledger">
+                <div className="hero-ledger-cell">
+                  <dt className="hero-ledger-val tabular-nums">30+</dt>
+                  <dd className="hero-ledger-lbl">Years Clinical Leadership</dd>
+                </div>
+                <div className="hero-ledger-cell">
+                  <dt className="hero-ledger-val tabular-nums">100+</dt>
+                  <dd className="hero-ledger-lbl">Scientific Papers</dd>
+                </div>
+                <div className="hero-ledger-cell">
+                  <dt className="hero-ledger-val tabular-nums">1st in India</dt>
+                  <dd className="hero-ledger-lbl">TAVI &amp; MitraClip Pioneer</dd>
+                </div>
+              </dl>
             </div>
 
-            {/* CTA Group */}
-            <div className="hero-center-actions">
-              <AppointmentButton variant="primary" size="lg" label="Book Appointment" />
-              <Link to="/treatments" className="btn-clinical btn-clinical--secondary">
-                Explore Procedures
-              </Link>
-            </div>
+            <div className="hero-visual-col">
+              <div className="hero-visual-stack">
+                <div className="hero-main-frame">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentHero.id}
+                      className="hero-main-frame-inner"
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 1.03 }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <ResponsiveImage
+                        src={currentHero.image}
+                        alt={currentHero.caption}
+                        priority
+                        objectFit="cover"
+                        objectPosition="center 22%"
+                        sizes="(max-width: 900px) 92vw, 480px"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                  <div className="hero-frame-caption-bar">
+                    <span className="hero-frame-idx tabular-nums">{currentHero.index}</span>
+                    <span>{currentHero.caption}</span>
+                  </div>
+                </div>
 
-            {/* Minimal Metric - Horizontal Row */}
-            <div className="hero-center-metric-row">
-              <span className="hero-center-metric-val tabular-nums">30+</span>
-              <span className="hero-center-metric-sep">·</span>
-              <span className="hero-center-metric-lbl">Years Clinical Leadership</span>
-              <span className="hero-center-metric-sep">·</span>
-              <span className="hero-center-metric-val tabular-nums">100+</span>
-              <span className="hero-center-metric-sep">·</span>
-              <span className="hero-center-metric-lbl">Scientific Papers</span>
-              <span className="hero-center-metric-sep">·</span>
-              <span className="hero-center-metric-val tabular-nums">1st in India</span>
-              <span className="hero-center-metric-lbl">TAVI &amp; MitraClip Pioneer</span>
+                {/* Secondary floating clinical inset with opposing parallax */}
+                <div className="hero-companion-inset" aria-hidden="true">
+                  <div className="hero-companion-img">
+                    <ResponsiveImage
+                      src={currentHero.companion}
+                      alt=""
+                      objectFit="cover"
+                      sizes="180px"
+                    />
+                  </div>
+                  <span className="hero-companion-tag">{currentHero.companionLabel}</span>
+                </div>
+
+                {/* Clean hairline hero chapter switcher */}
+                <div className="hero-slide-switcher" role="tablist" aria-label="Featured highlights">
+                  {HERO_SLIDES.map((slide, idx) => {
+                    const isActive = heroCycle.activeIndex === idx;
+                    return (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        className={`hero-slide-tab ${isActive ? 'is-active' : ''}`}
+                        onClick={() => heroCycle.selectIndex(idx)}
+                      >
+                        <span className="tabular-nums">{slide.index}</span>
+                        <span>{slide.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 2. INTERACTIVE CARDIAC ANATOMY STAGE (RICH SAPPHIRE-TEAL CONTRAST) ── */}
+      {/* ── 2. INTERACTIVE CARDIAC ANATOMY STAGE (DEEP SAPPHIRE + ORBITAL VALVE HARMONICS) ── */}
       <section className="section home-anatomy-stage" id="anatomy" aria-label="Interactive Cardiac Anatomy">
+        <SectionBackground
+          variant="valve-harmonics"
+          theme="dark"
+          focalX={0.28}
+          focalY={0.52}
+        />
+
         <div className="container home-z1">
           <div className="stage-header-row anat-section-header">
             <div>
@@ -519,7 +472,6 @@ export default function Home() {
           </div>
 
           <div className="anatomy-stage-grid">
-            {/* Left Large Uncropped Heart Diagram */}
             <div className="anatomy-diagram-stage">
               <div className="anatomy-circle-backdrop" aria-hidden="true" />
               <div className="anatomy-image-holder">
@@ -549,7 +501,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Dynamic Matching Content + Paired Procedure Visuals */}
             <div className="anatomy-dynamic-stage">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -572,7 +523,6 @@ export default function Home() {
                     <p className="anat-proc-summary">{currentHotspot.summary}</p>
                   </div>
 
-                  {/* Large Matched Visual + Companion Procedure Context Frame */}
                   <div className="anat-visual-pair">
                     <div className="anat-matched-visual">
                       <ResponsiveImage
@@ -604,7 +554,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Bottom Interactive Zone Bar */}
           <div className="anatomy-zone-rail" role="tablist" aria-label="Cardiac zones">
             {ANATOMY_HOTSPOTS.map((spot, idx) => {
               const isActive = anatomyCycle.activeIndex === idx;
@@ -636,9 +585,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 3. DEVICES GALLERY — ASYMMETRIC MULTI-IMAGE STAGE WITH INVERSE SCROLL TRANSFORM ── */}
+      {/* ── 3. DEVICES GALLERY — LUMINOUS FLOW STAGE + 3-FRAME SPATIAL TRIPTYCH ── */}
       <section className="section home-devices-stage" aria-label="Medical Devices Showcase">
         <div className="devices-mint-band" aria-hidden="true" />
+        <SectionBackground variant="vascular-flow" theme="light" density={0.95} />
 
         <div className="container home-z1">
           <div className="stage-header-row dev-wide-header">
@@ -651,7 +601,6 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* Horizontal Tab Strip (breaks vertical sidebar monotony) */}
           <div className="dev-horizontal-tabs" role="tablist" aria-label="Medical devices">
             {DEVICES_SHOWCASE.map((dev, idx) => {
               const isActive = deviceCycle.activeIndex === idx;
@@ -679,9 +628,7 @@ export default function Home() {
             })}
           </div>
 
-          {/* 3-Frame Transforming Visual Composition */}
           <div className="dev-gallery-triptych">
-            {/* Left Companion Frame (clickable to switch) */}
             <button
               type="button"
               className="dev-gallery-side dev-gallery-side-left"
@@ -701,7 +648,6 @@ export default function Home() {
               </span>
             </button>
 
-            {/* Primary Dominant Device Frame */}
             <div className="dev-gallery-primary">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -735,7 +681,6 @@ export default function Home() {
               </AnimatePresence>
             </div>
 
-            {/* Right Companion Frame (clickable to advance) */}
             <button
               type="button"
               className="dev-gallery-side dev-gallery-side-right"
@@ -759,8 +704,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 4. PADMA SHRI & HERITAGE — 4-IMAGE EDITORIAL MAGAZINE COLLAGE ── */}
+      {/* ── 4. PADMA SHRI & HERITAGE — 4-CORNER PARTICLE CONVERGENCE MOSAIC ── */}
       <section className="section home-legacy-stage" aria-label="National Honors and Heritage">
+        <SectionBackground
+          variant="cardiac-particles"
+          theme="light"
+          focalX={0.45}
+          focalY={0.44}
+          density={0.9}
+        />
+
         <div className="container home-z1">
           <div className="stage-header-row leg-section-header">
             <div>
@@ -776,7 +729,6 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* 4-Photo Asymmetric Mosaic converging from 4 corners on scroll */}
           <div className="legacy-mosaic-grid">
             {LEGACY_COLLAGE.map((scene, idx) => {
               const isActive = legacyCycle.activeIndex === idx;
@@ -792,7 +744,7 @@ export default function Home() {
                     <ResponsiveImage
                       src={scene.image}
                       alt={scene.caption}
-                      objectFit={idx === 0 || idx === 1 ? 'cover' : 'cover'}
+                      objectFit="cover"
                       sizes="(max-width: 768px) 92vw, 38vw"
                     />
                   </div>
@@ -805,7 +757,6 @@ export default function Home() {
             })}
           </div>
 
-          {/* Open Concise Editorial Rail below Collage */}
           <div className="legacy-editorial-rail">
             <AnimatePresence mode="wait">
               <motion.div
@@ -835,8 +786,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 5. CLINICAL CINEMA — FULL-WIDTH DEEP SAPPHIRE THEATER + FILMSTRIP ── */}
+      {/* ── 5. CLINICAL CINEMA — ATMOSPHERIC VIDEO-MOTION THEATER + FILMSTRIP ── */}
       <section className="section home-cinema-stage" aria-label="Featured Videos">
+        <SectionBackground
+          variant="cine-reel"
+          theme="dark"
+          backdropImage="/images/doctor/dr-praveen-cath-lab.webp"
+          focalX={0.35}
+          focalY={0.45}
+        />
+
         <div className="container home-z1">
           <div className="stage-header-row cin-section-header">
             <div>
@@ -852,7 +811,6 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* Widescreen Dominant Theater Showcase */}
           <div className="cinema-widescreen-player">
             <AnimatePresence mode="wait">
               <motion.div
@@ -917,7 +875,6 @@ export default function Home() {
             </AnimatePresence>
           </div>
 
-          {/* Bottom Staggered 4-Frame Filmstrip Row */}
           <div className="cinema-filmstrip-row" role="tablist" aria-label="Spotlight videos">
             {SPOTLIGHT_VIDEOS.map((vid, idx) => {
               const isActive = videoCycle.activeIndex === idx;
@@ -954,19 +911,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 6. CONSULTATION RIBBON WITH SUBTLE SCRUBBED ECG ── */}
+      {/* ── 6. CONSULTATION RIBBON WITH SCRUBBED ECG HANDOFF ── */}
       <section className="home-consult-ribbon" aria-label="Book Appointment">
-        <svg className="consult-ecg-svg" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            className="consult-ecg-path"
-            d="M0,55 L220,55 L245,42 L262,55 L310,55 L325,76 L345,14 L365,90 L385,46 L402,55 L640,55 L665,42 L682,55 L730,55 L745,76 L765,14 L785,90 L805,46 L822,55 L1200,55"
-            fill="none"
-            stroke="rgba(255, 255, 255, 0.24)"
-            strokeWidth="1.9"
-            strokeDasharray="900"
-            strokeDashoffset="900"
-          />
-        </svg>
+        <HeartAnimation variant="ecg" />
 
         <div className="container home-z1">
           <div className="consult-ribbon-flex">

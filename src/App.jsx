@@ -1,9 +1,14 @@
-// App.jsx – Root application with routing and bright clinical loader
+// App.jsx – Root application with routing, GSAP ScrollTrigger hygiene & ResizeObserver sync
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect, Suspense, lazy } from 'react';
+import { useEffect, useLayoutEffect, useRef, Suspense, lazy } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navbar from './components/navigation/Navbar';
 import Footer from './components/layout/Footer';
-import { refreshScrollTriggers } from './hooks/useScrollAnimation';
+
+gsap.registerPlugin(ScrollTrigger);
+gsap.ticker.lagSmoothing(0);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const Home = lazy(() => import('./pages/Home/Home'));
 const About = lazy(() => import('./pages/About/About'));
@@ -15,16 +20,22 @@ const Contact = lazy(() => import('./pages/Contact/Contact'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      history.scrollRestoration = 'manual';
+
+  useLayoutEffect(() => {
+    if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
     }
-    // Ignore in-page anchor navigation
-    if (hash) return;
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    const timer = setTimeout(() => refreshScrollTriggers(), 80);
-    return () => clearTimeout(timer);
-  }, [pathname]);
+    if (hash) return undefined;
+
+    window.scrollTo(0, 0);
+    const rafId = window.requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      ScrollTrigger.refresh();
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [pathname, hash]);
+
   return null;
 }
 
@@ -60,11 +71,32 @@ function PageLoader() {
 }
 
 function AppContent() {
+  const mainRef = useRef(null);
+
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+
+    let debounceId = null;
+    const ro = new ResizeObserver(() => {
+      if (debounceId) window.clearTimeout(debounceId);
+      debounceId = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 180);
+    });
+    ro.observe(el);
+
+    return () => {
+      if (debounceId) window.clearTimeout(debounceId);
+      ro.disconnect();
+    };
+  }, []);
+
   return (
     <>
       <ScrollToTop />
       <Navbar />
-      <main style={{ paddingTop: 'var(--header-height)', paddingBottom: '120px' }}>
+      <main ref={mainRef} style={{ paddingTop: 'var(--header-height)' }}>
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Home />} />

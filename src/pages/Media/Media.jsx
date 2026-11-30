@@ -1,13 +1,15 @@
-// Media.jsx – Distinct Multi-Frame Cinema Hero, Full-Width Spotlight Video Hub, Broadsheet Press Showcase & 5-Photo Mosaic
+// Media.jsx – Widescreen Screening Theater Hero, Video Library Stage, Broadsheet Press Archive & Clinical Mosaic
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import VideoModal from '../../components/media/VideoModal';
+import AppointmentButton from '../../components/common/AppointmentButton';
 import SplitHeading from '../../components/motion/SplitHeading';
 import ResponsiveImage from '../../components/common/ResponsiveImage';
+import SectionBackground from '../../components/backgrounds/SectionBackground';
+import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import { useAutoCycle } from '../../hooks/useAutoCycle';
-import { animateNumericCounters } from '../../utils/motionHelpers';
 import {
   MEDIA_VIDEOS,
   PHOTO_GALLERY,
@@ -45,8 +47,9 @@ export default function Media() {
   const [photoIndex, setPhotoIndex] = useState(0);
   const pageRef = useRef(null);
 
-  const heroCycle = useAutoCycle(MEDIA_VIDEOS.slice(0, 4).length, 6000);
-  const currentHeroVideo = MEDIA_VIDEOS.slice(0, 4)[heroCycle.activeIndex];
+  const heroVideos = MEDIA_VIDEOS.slice(0, 4);
+  const heroCycle = useAutoCycle(heroVideos.length, 6500);
+  const currentHeroVideo = heroVideos[heroCycle.activeIndex];
   const filteredVideos = MEDIA_VIDEOS.filter((v) => v.type === activeTab);
 
   useEffect(() => {
@@ -76,124 +79,126 @@ export default function Media() {
   };
 
   useEffect(() => {
+    const scopeEl = pageRef.current;
+    if (!scopeEl) return undefined;
+
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // ── 1. FULL-WIDTH CINEMA HERO — Background image scale + typography overlay reveal ──
-        const heroMount = gsap.timeline();
+        // ── 1. SCREENING THEATER SPLIT HERO — Opposing entrance + aperture uncover ──
+        const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
-          .fromTo('.media-hero-bg img', { scale: 1.05, opacity: 0.6 }, { scale: 1, opacity: 1, duration: 1.2, ease: 'power3.out' })
-          .fromTo('.media-hero-overlay', { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power3.out' }, 0.1)
-          .fromTo(
-            '.med-hero-kicker-chip',
-            { y: 30, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
-            0.2
-          )
+          .fromTo('.med-hero-kicker', { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0.04)
           .fromTo(
             '.med-hero-title .split-word-inner',
-            { yPercent: 120, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.055, ease: 'power3.out' },
-            0.28
+            { yPercent: 110, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.56, stagger: 0.04 },
+            0.08
           )
-          .fromTo('.med-hero-lead', { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, 0.45)
-          .fromTo('.med-hero-center-actions > *', { scale: 0.86, y: 16, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.55, stagger: 0.1, ease: 'back.out(1.6)' }, 0.55)
-          .fromTo('.med-hero-video-label', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, 0.65);
+          .fromTo('.med-hero-lead', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45 }, 0.2)
+          .fromTo('.med-hero-actions > *', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.26)
+          .fromTo('.med-hero-reel-cue', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.34)
+          .fromTo(
+            '.med-hero-stage-card',
+            { clipPath: 'inset(0 0 0 100% round 22px)', scale: 1.04, opacity: 0 },
+            { clipPath: 'inset(0 0 0 0% round 22px)', scale: 1, opacity: 1, duration: 0.72 },
+            0.08
+          )
+          .fromTo('.med-hero-filmstrip-thumb', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.06 }, 0.3);
 
-        gsap.to('.media-hero-bg img', {
-          scale: 1.02,
-          duration: 5,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
+        // Scroll parallax on theater frame
+        gsap.to('.med-hero-stage-card', {
+          y: -26,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.media-cinema-hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
         });
 
-        // ── HERO — Individual element scroll exit/re-entry (repeatable, not pinned) ──
-        const heroHide = gsap.timeline({ paused: true });
-        heroHide
-          .to('.media-hero-bg img', { opacity: 0.3, scale: 1.05, duration: 0.5 }, 0)
-          .to('.med-hero-kicker-chip', { opacity: 0, y: -30, duration: 0.5 }, 0)
-          .to('.med-hero-title .split-word-inner', { opacity: 0, yPercent: -60, duration: 0.6, stagger: 0.03 }, 0.05)
-          .to('.med-hero-lead', { opacity: 0, y: -30, duration: 0.5 }, 0.1)
-          .to('.med-hero-center-actions > *', { opacity: 0, y: -30, duration: 0.4, stagger: 0.06 }, 0.15)
-          .to('.med-hero-video-label', { opacity: 0, y: -30, duration: 0.5 }, 0.2);
-
-        ScrollTrigger.create({
-          trigger: '.media-cinema-hero',
-          start: 'top 85%',
-          end: 'bottom top',
-          onEnter: () => heroHide.reverse(),
-          onLeave: () => heroHide.play(),
-          onEnterBack: () => heroHide.reverse(),
-          onLeaveBack: () => heroHide.play(),
-        });
-
-        // ── 2. VIDEO SPOTLIGHT + HORIZONTAL DECK — Full-width growth & exit ──
+        // ── 2. VIDEO SPOTLIGHT + DECK — Spatial header converge & curtain uncover ──
         const dirTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.media-archive-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 90%',
+            end: 'bottom 10%',
+            scrub: 0.7,
           },
         });
 
         dirTl
-          .fromTo('.media-stage-header .section-heading', { x: -55, color: '#5a738c', opacity: 0.25 }, { x: 0, color: '#09223a', opacity: 1, duration: 0.34 }, 0)
-          .fromTo('.media-filter-tabs', { x: 65, opacity: 0.2 }, { x: 0, opacity: 1, duration: 0.34 }, 0)
+          .fromTo('.media-stage-header .section-heading', { x: -42 }, { x: 0, duration: 0.32, ease: 'power2.out' }, 0)
+          .fromTo('.media-filter-tabs', { x: 42 }, { x: 0, duration: 0.32, ease: 'power2.out' }, 0)
           .fromTo(
             '.med-main-display-stage',
-            { scale: 0.68, y: 55, opacity: 0.18 },
-            { scale: 1.02, y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+            { scale: 0.9, y: 36, clipPath: 'inset(5% 3% 5% 3% round 22px)' },
+            { scale: 1.01, y: 0, clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 0.36, ease: 'power2.out' },
             0
           )
-          .fromTo('.med-cards-deck-grid', { y: 45, opacity: 0.18 }, { y: 0, opacity: 1, duration: 0.36 }, 0.05)
-          .to('.med-main-display-stage', { scale: 1, y: 0, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.med-main-display-stage', { scale: 0.82, y: -40, opacity: 0.22, duration: 0.32 }, 0.68)
-          .to('.med-cards-deck-grid', { y: -20, opacity: 0.22, duration: 0.32 }, 0.68);
+          .fromTo('.med-cards-deck-grid', { y: 34 }, { y: 0, duration: 0.36 }, 0.05)
+          .to('.med-main-display-stage', { scale: 1, y: 0, duration: 0.34 }, 0.36)
+          .to('.med-main-display-stage', { scale: 0.94, y: -22, duration: 0.3 }, 0.7)
+          .to('.med-cards-deck-grid', { y: -14, duration: 0.3 }, 0.7);
 
-        // ── 3. BROADSHEET PRESS ARCHIVE — Centerpiece + Flanking Wings convergence ──
+        // ── 3. BROADSHEET PRESS ARCHIVE — Centerpiece + Flanking Wings spread ──
         const newsTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.media-news-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 90%',
+            end: 'bottom 10%',
+            scrub: 0.7,
           },
         });
 
         newsTl
-          .fromTo('.news-stage-header .section-heading', { y: -35, color: '#5a738c', opacity: 0.25 }, { y: 0, color: '#09223a', opacity: 1, duration: 0.32 }, 0)
-          .fromTo('.news-opposing-wrapper', { scale: 0.68, y: 65, opacity: 0.18 }, { scale: 1.02, y: 0, opacity: 1, duration: 0.36 }, 0.02)
-          .fromTo('.news-wing-prev', { x: -90, opacity: 0, rotate: -6 }, { x: 0, opacity: 0.88, rotate: -3, duration: 0.36 }, 0.06)
-          .fromTo('.news-wing-next', { x: 90, opacity: 0, rotate: 6 }, { x: 0, opacity: 0.88, rotate: 3, duration: 0.36 }, 0.06)
-          .to('.news-opposing-wrapper', { scale: 1, y: 0, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.news-opposing-wrapper', { scale: 0.8, y: -45, opacity: 0.22, duration: 0.32 }, 0.68);
+          .fromTo('.news-stage-header .section-heading', { y: -28 }, { y: 0, duration: 0.32 }, 0)
+          .fromTo('.news-opposing-stage', { scale: 0.88, y: 40 }, { scale: 1.01, y: 0, duration: 0.36 }, 0.02)
+          .fromTo('.news-wing-prev', { x: -64, rotate: -6 }, { x: 0, rotate: -2.5, duration: 0.36 }, 0.04)
+          .fromTo('.news-wing-next', { x: 64, rotate: 6 }, { x: 0, rotate: 2.5, duration: 0.36 }, 0.04)
+          .to('.news-opposing-stage', { scale: 1, y: 0, duration: 0.34 }, 0.36)
+          .to('.news-opposing-stage', { scale: 0.92, y: -24, duration: 0.3 }, 0.7);
 
-        // ── 4. 5-PHOTO MOSAIC — Aperture expansion + flanking photos converge into Footer handoff ──
+        // ── 4. 5-PHOTO MOSAIC — Iris aperture uncover & rail parallax ──
         const galTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.media-zigzag-gallery',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 90%',
+            end: 'bottom 10%',
+            scrub: 0.7,
           },
         });
 
         galTl
-          .fromTo('.gal-stage-header .section-heading', { y: -35, color: '#5a738c', opacity: 0.25 }, { y: 0, color: '#09223a', opacity: 1, duration: 0.32 }, 0)
+          .fromTo('.gal-stage-header .section-heading', { y: -28 }, { y: 0, duration: 0.32 }, 0)
           .fromTo(
             '.photo-shared-viewport',
-            { scale: 0.64, y: 65, clipPath: 'inset(8% 12% 8% 12%)', opacity: 0.2 },
-            { scale: 1.02, y: 0, clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 0.36 },
+            { scale: 0.9, y: 38, clipPath: 'inset(7% 8% 7% 8% round 22px)' },
+            { scale: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 0.38 },
             0
           )
-          .fromTo('.photo-mosaic-rail', { x: 100, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.36 }, 0.04)
-          .to('.photo-shared-viewport', { scale: 1, y: 0, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.photo-shared-viewport', { scale: 0.82, y: -40, opacity: 0.24, duration: 0.32 }, 0.68)
-          .to('.photo-mosaic-rail', { x: -65, opacity: 0.24, duration: 0.32 }, 0.68);
-      }, pageRef);
+          .fromTo('.photo-mosaic-rail', { x: 48 }, { x: 0, duration: 0.36 }, 0.04)
+          .to('.photo-shared-viewport', { scale: 1, y: 0, duration: 0.32 }, 0.38)
+          .to('.photo-shared-viewport', { scale: 0.94, y: -20, duration: 0.3 }, 0.7)
+          .to('.photo-mosaic-rail', { x: -24, duration: 0.3 }, 0.7);
+
+        // ── 5. CONSULTATION CTA RIBBON ──
+        const ctaTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '.med-cta-ribbon',
+            start: 'top 92%',
+            end: 'bottom 15%',
+            scrub: 0.65,
+          },
+        });
+        ctaTl
+          .fromTo('.med-cta-flex > div:first-child', { x: -55 }, { x: 0, duration: 0.4 }, 0)
+          .fromTo('.med-cta-actions', { x: 55 }, { x: 0, duration: 0.4 }, 0)
+          .to('.med-cta-flex', { y: 0, scale: 1, duration: 0.35 }, 0.4)
+          .to('.med-cta-flex', { y: -14, scale: 0.96, duration: 0.25 }, 0.75);
+      }, scopeEl);
 
       return () => ctx.revert();
     });
@@ -202,6 +207,9 @@ export default function Media() {
   }, []);
 
   useEffect(() => {
+    const scopeEl = pageRef.current;
+    if (!scopeEl) return undefined;
+
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -210,19 +218,19 @@ export default function Media() {
         if (cards.length) {
           gsap.fromTo(
             cards,
-            { opacity: 0, y: 24, scale: 0.96 },
+            { opacity: 0, y: 20, scale: 0.97 },
             {
               opacity: 1,
               y: 0,
               scale: 1,
-              duration: 0.44,
-              stagger: 0.06,
-              clearProps: 'transform',
+              duration: 0.4,
+              stagger: 0.05,
+              clearProps: 'transform,opacity',
               ease: 'power3.out',
             }
           );
         }
-      }, pageRef);
+      }, scopeEl);
 
       ScrollTrigger.refresh();
       return () => ctx.revert();
@@ -238,49 +246,97 @@ export default function Media() {
 
   return (
     <div ref={pageRef} className="media-root">
-      {/* ── 1. FULL-WIDTH CINEMA HERO WITH OVERLAY TYPOGRAPHY ── */}
+      {/* ── 1. WIDESCREEN SCREENING THEATER SPLIT HERO ── */}
       <section className="media-cinema-hero" aria-label="Clinical Cinema Hero">
-        <div className="media-hero-bg" aria-hidden="true">
-          <ResponsiveImage
-            src={currentHeroVideo.thumbnail}
-            alt={currentHeroVideo.title}
-            priority
-            objectFit="cover"
-            objectPosition="center 35%"
-            sizes="100vw"
-          />
-        </div>
-        <div className="media-hero-overlay"></div>
+        <SectionBackground
+          variant="cine-reel"
+          theme="dark"
+          focalX={0.72}
+          focalY={0.48}
+          backdropImage={currentHeroVideo.thumbnail}
+        />
+
         <div className="container med-z1">
-          <div className="med-hero-center">
-            <div className="med-hero-kicker-chip">
-              <span className="med-chip-dot" aria-hidden="true"></span>
-              Clinical Media Library
+          <div className="med-hero-split">
+            <div className="med-hero-copy">
+              <div className="med-hero-kicker">
+                Clinical Media Archive · Medanta Heart Institute
+              </div>
+              <SplitHeading as="h1" className="med-hero-title" text="Cardiology Cinema & National Press" />
+              <p className="med-hero-lead">
+                Procedure explainers, patient recovery journeys, and keynote addresses with Padma Shri Dr. Praveen Chandra at Medanta – The Medicity.
+              </p>
+
+              <div className="med-hero-actions">
+                <button
+                  type="button"
+                  className="btn-clinical btn-clinical--light"
+                  onClick={() => setModalVideo(currentHeroVideo)}
+                >
+                  Watch Featured Film ▶
+                </button>
+                <a
+                  href={DOCTOR.medantaMediaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-clinical btn-clinical--ghost-light"
+                >
+                  Medanta Press Desk ↗
+                </a>
+              </div>
+
+              <div className="med-hero-reel-cue">
+                <span className="med-reel-index tabular-nums">
+                  REEL 0{heroCycle.activeIndex + 1} / 0{heroVideos.length}
+                </span>
+                <span className="med-reel-title">{currentHeroVideo.title}</span>
+              </div>
             </div>
-            <SplitHeading as="h1" className="med-hero-title" text="Cardiology Cinema & Press" />
-            <p className="med-hero-lead">
-              Procedure explainers, patient recovery stories, and keynote addresses with Dr. Praveen Chandra at Medanta – The Medicity.
-            </p>
-            <div className="med-hero-center-actions">
-              <button
-                type="button"
-                className="btn-clinical btn-clinical--primary"
+
+            <div className="med-hero-theater-col">
+              <div
+                className="med-hero-stage-card"
                 onClick={() => setModalVideo(currentHeroVideo)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setModalVideo(currentHeroVideo);
+                  }
+                }}
+                aria-label={`Play featured video: ${currentHeroVideo.title}`}
               >
-                Watch Featured Film
-              </button>
-              <a
-                href={DOCTOR.medantaMediaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-clinical btn-clinical--secondary"
-              >
-                Medanta Press Desk ↗
-              </a>
-            </div>
-            <div className="med-hero-video-label">
-              <span className="med-video-badge">▶ Featured</span>
-              <span className="med-video-title">{currentHeroVideo.title}</span>
+                <ResponsiveImage
+                  src={currentHeroVideo.thumbnail}
+                  alt={currentHeroVideo.title}
+                  priority
+                  objectFit="cover"
+                  objectPosition="center 35%"
+                  sizes="(max-width: 960px) 92vw, 560px"
+                />
+                <div className="med-stage-vignette" aria-hidden="true" />
+                <div className="med-stage-overlay-meta">
+                  <span className="med-stage-cat">{currentHeroVideo.category}</span>
+                  <span className="med-stage-play">Play Screening ▶</span>
+                </div>
+              </div>
+
+              <div className="med-hero-filmstrip" role="tablist" aria-label="Featured Video Reel Switcher">
+                {heroVideos.map((vid, idx) => (
+                  <button
+                    key={vid.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={heroCycle.activeIndex === idx}
+                    className={`med-hero-filmstrip-thumb ${heroCycle.activeIndex === idx ? 'is-active' : ''}`}
+                    onClick={() => heroCycle.selectIndex(idx)}
+                  >
+                    <ResponsiveImage src={vid.thumbnail} alt="" objectFit="cover" sizes="140px" />
+                    <span className="med-filmstrip-num tabular-nums">0{idx + 1}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -288,6 +344,8 @@ export default function Media() {
 
       {/* ── 2. WIDESCREEN VIDEO SPOTLIGHT + MULTI-COLUMN DECK ── */}
       <section className="section media-archive-stage" id="videos" aria-label="Complete Video Archive">
+        <SectionBackground variant="cardiac-particles" theme="light" focalX={0.5} focalY={0.42} />
+
         <div className="container med-z1">
           <div className="media-stage-header">
             <div>
@@ -412,12 +470,14 @@ export default function Media() {
 
       {/* ── 3. BROADSHEET PRESS ARCHIVE WITH FLANKING PREV/NEXT CLIPPING STACK ── */}
       <section className="section media-news-stage" aria-label="Newspaper and News Coverage">
+        <SectionBackground variant="vascular-flow" theme="light" />
+
         <div className="container med-z1">
-          <div className="stage-header-row news-stage-header" style={{ marginBottom: '2rem', textAlign: 'center' }}>
-            <div style={{ margin: '0 auto', maxWidth: '640px' }}>
+          <div className="news-stage-header">
+            <div className="news-stage-title-box">
               <div className="section-kicker">Press Archive</div>
               <SplitHeading as="h2" className="section-heading" text="Newspaper & National Press" />
-              <p className="section-lead" style={{ margin: '0.4rem auto 0' }}>
+              <p className="section-lead">
                 Verified newspaper clippings and clinical breakthroughs featured in national dailies.
               </p>
             </div>
@@ -425,7 +485,6 @@ export default function Media() {
 
           <div className="news-opposing-wrapper">
             <div className="news-broadsheet-arena">
-              {/* Peeking Previous Clipping Wing */}
               <button
                 type="button"
                 className="news-wing-card news-wing-prev"
@@ -436,7 +495,6 @@ export default function Media() {
                 <span>← Prev Feature</span>
               </button>
 
-              {/* Centerpiece Focal Clipping */}
               <div className="news-opposing-stage">
                 <AnimatePresence mode="wait" custom={newsDirection}>
                   <motion.div
@@ -449,7 +507,7 @@ export default function Media() {
                     transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
                     drag="x"
                     dragConstraints={{ left: 0, right: 0 }}
-                    onDragEnd={(e, { offset }) => {
+                    onDragEnd={(_, { offset }) => {
                       if (Math.abs(offset.x) > 60) {
                         handleManualNewsChange(offset.x > 0 ? -1 : 1);
                       }
@@ -496,7 +554,6 @@ export default function Media() {
                 </AnimatePresence>
               </div>
 
-              {/* Peeking Next Clipping Wing */}
               <button
                 type="button"
                 className="news-wing-card news-wing-next"
@@ -546,8 +603,10 @@ export default function Media() {
 
       {/* ── 4. 5-PHOTO ASYMMETRIC CURATED CLINICAL GALLERY ── */}
       <section className="section media-zigzag-gallery" aria-label="Clinical Photography Archive">
+        <SectionBackground variant="valve-harmonics" theme="light" focalX={0.35} focalY={0.5} />
+
         <div className="container med-z1">
-          <div className="stage-header-row gal-stage-header" style={{ marginBottom: '2rem' }}>
+          <div className="gal-stage-header">
             <div>
               <div className="section-kicker">Photo Archive</div>
               <SplitHeading as="h2" className="section-heading" text="Curated Clinical Mosaic" />
@@ -605,6 +664,22 @@ export default function Media() {
                   </div>
                 </button>
               ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 5. APPOINTMENT CALLOUT RIBBON ── */}
+      <section className="med-cta-ribbon" aria-label="Book Cardiac Consultation">
+        <HeartAnimation variant="ecg" color="#7dd3fc" />
+        <div className="container med-z1">
+          <div className="med-cta-flex">
+            <div>
+              <h2>Have Questions After Watching a Procedure Guide?</h2>
+              <p>Book a structured OPD evaluation or angiogram second opinion at Medanta – The Medicity.</p>
+            </div>
+            <div className="med-cta-actions">
+              <AppointmentButton variant="light" size="lg" label="Book Consultation" />
             </div>
           </div>
         </div>

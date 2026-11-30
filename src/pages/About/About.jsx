@@ -1,4 +1,4 @@
-// About.jsx – Multi-image editorial monograph, 3-photo career triptych, academic heritage & dual-visual milestone stage
+// About.jsx – Split editorial monograph hero, vascular-flow career triptych, orbital fellowships & milestone ledger
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,6 +7,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AppointmentButton from '../../components/common/AppointmentButton';
 import SplitHeading from '../../components/motion/SplitHeading';
 import ResponsiveImage from '../../components/common/ResponsiveImage';
+import SectionBackground from '../../components/backgrounds/SectionBackground';
+import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import { useAutoCycle } from '../../hooks/useAutoCycle';
 import {
   DOCTOR,
@@ -78,141 +80,135 @@ export default function About() {
   };
 
   useEffect(() => {
+    const scopeEl = pageRef.current;
+    if (!scopeEl) return undefined;
+
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // ── 1. HERO EDITORIAL CENTERED — Typography cascade + portrait reveal + labels below ──
-        const heroMount = gsap.timeline();
+        // ── 1. HERO MONOGRAPH — Curtain image uncover left + typography slide right ──
+        const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
-          .fromTo('.about-hero-wedge', { xPercent: -45, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1.0, ease: 'power3.out' })
+          .fromTo('.about-hero-teal-accent', { xPercent: -24, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.65 }, 0)
           .fromTo(
-            '.about-hero-kicker',
-            { y: 30, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
-            0.15
+            '.about-portrait-frame',
+            { clipPath: 'inset(0 100% 0 0 round 22px)', scale: 1.05, opacity: 0 },
+            { clipPath: 'inset(0 0% 0 0 round 22px)', scale: 1, opacity: 1, duration: 0.72 },
+            0.05
           )
+          .fromTo('.about-podium-inset', { y: 28, x: 18, opacity: 0 }, { y: 0, x: 0, opacity: 1, duration: 0.52 }, 0.25)
+          .fromTo('.about-hero-kicker', { x: 26, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0.08)
           .fromTo(
             '.about-display-title .split-word-inner',
-            { yPercent: 125, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: 'power3.out' },
-            0.22
+            { yPercent: 110, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.55, stagger: 0.04 },
+            0.12
           )
-          .fromTo('.about-role-sub', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, 0.4)
-          .fromTo('.about-short-bio', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, 0.5)
-          .fromTo(
-            '.about-portrait-center',
-            { scale: 0.6, y: 40, opacity: 0 },
-            { scale: 1, y: 0, opacity: 1, duration: 0.95, ease: 'back.out(1.4)' },
-            0.6
-          )
-          .fromTo('.about-portrait-caption-center', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, 0.75)
-          .fromTo('.about-fact-chip', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.07, ease: 'power3.out' }, 0.8)
-          .fromTo('.about-hero-center-actions > *', { scale: 0.84, y: 16, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.55, stagger: 0.1, ease: 'back.out(1.6)' }, 0.88);
+          .fromTo('.about-role-sub', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.24)
+          .fromTo('.about-short-bio', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.46 }, 0.3)
+          .fromTo('.about-credential-cell', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.34)
+          .fromTo('.about-hero-actions > *', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.08 }, 0.4);
 
-        gsap.to('.about-portrait-frame-center img', {
-          y: -8,
-          duration: 3.7,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          delay: 1.15,
+        // Subtle opposing vertical scroll drift on hero portrait & inset
+        gsap.to('.about-portrait-frame', {
+          y: -24,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.about-hero-stage',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        });
+        gsap.to('.about-podium-inset', {
+          y: 22,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.about-hero-stage',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
         });
 
-        // ── HERO — Individual element scroll exit/re-entry (repeatable, not pinned) ──
-        const heroHide = gsap.timeline({ paused: true });
-        heroHide
-          .to('.about-hero-kicker', { opacity: 0, y: -30, duration: 0.5 }, 0)
-          .to('.about-display-title .split-word-inner', { opacity: 0, yPercent: -60, duration: 0.6, stagger: 0.03 }, 0.05)
-          .to('.about-role-sub', { opacity: 0, y: -30, duration: 0.5 }, 0.1)
-          .to('.about-short-bio', { opacity: 0, y: -30, duration: 0.5 }, 0.15)
-          .to('.about-portrait-center', { opacity: 0.3, scale: 0.85, duration: 0.5 }, 0.2)
-          .to('.about-portrait-caption-center', { opacity: 0, y: -30, duration: 0.5 }, 0.25)
-          .to('.about-fact-chip', { opacity: 0, y: -30, duration: 0.4, stagger: 0.05 }, 0.3)
-          .to('.about-hero-center-actions > *', { opacity: 0, y: -30, duration: 0.4, stagger: 0.06 }, 0.35)
-          .to('.about-hero-wedge', { opacity: 0.2, scale: 0.95, duration: 0.5 }, 0);
-
-        ScrollTrigger.create({
-          trigger: '.about-hero-stage',
-          start: 'top 85%',
-          end: 'bottom top',
-          onEnter: () => heroHide.reverse(),
-          onLeave: () => heroHide.play(),
-          onEnterBack: () => heroHide.reverse(),
-          onLeaveBack: () => heroHide.play(),
-        });
-
-        // ── 2. CAREER TRIPTYCH — Horizontal era switcher + 3-photo expanding spread ──
+        // ── 2. CAREER TRIPTYCH — Vertical staggered rise & fan-out ──
         const careerTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.about-career-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 88%',
+            end: 'bottom 12%',
+            scrub: 0.78,
+            invalidateOnRefresh: true,
           },
         });
 
         careerTl
-          .fromTo('.abt-career-stage-header .section-heading', { x: -55, color: '#5a738c', opacity: 0.25 }, { x: 0, color: '#09223a', opacity: 1, duration: 0.32 }, 0)
-          .fromTo('.career-era-tabs-row', { y: 35, opacity: 0.15 }, { y: 0, opacity: 1, duration: 0.34 }, 0.03)
-          .fromTo('.career-triptych-card', { scale: 0.7, y: 65, opacity: 0.15 }, { scale: 1, y: 0, opacity: 1, duration: 0.36, stagger: 0.04 }, 0.02)
-          .to('.career-triptych-card', { scale: 1, y: 0, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.career-triptych-card', { scale: 0.82, y: -35, opacity: 0.22, duration: 0.32 }, 0.68);
+          .fromTo('.abt-career-stage-header .section-heading', { x: -42 }, { x: 0, duration: 0.32 }, 0)
+          .fromTo('.career-era-tabs-row', { y: 26 }, { y: 0, duration: 0.32 }, 0.03)
+          .fromTo('.career-triptych-card', { y: 48, scale: 0.92 }, { y: 0, scale: 1, duration: 0.36, stagger: 0.05 }, 0.04)
+          .to('.career-triptych-card', { y: 0, scale: 1, duration: 0.32 }, 0.4)
+          .to('.career-triptych-card', { y: -22, scale: 0.96, duration: 0.28 }, 0.72);
 
-        // ── 3. ACADEMIC & FELLOWSHIPS — Opposite diagonal corner merge & exit ──
+        // ── 3. ACADEMIC & FELLOWSHIPS — Opposite diagonal vectors ──
         const acadTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.about-academic-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 88%',
+            end: 'bottom 12%',
+            scrub: 0.78,
+            invalidateOnRefresh: true,
           },
         });
 
         acadTl
-          .fromTo('.abt-academic-stage-header .section-heading', { x: -65, color: '#8ac2e8', opacity: 0.25 }, { x: 0, color: '#ffffff', opacity: 1, duration: 0.34 }, 0)
-          .fromTo('.acad-degrees-col', { x: -110, y: 55, opacity: 0.15 }, { x: 0, y: 0, opacity: 1, duration: 0.36 }, 0)
-          .fromTo('.acad-fellow-col', { x: 110, y: -55, scale: 0.76, opacity: 0.15 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.36 }, 0)
-          .to('.acad-degrees-col, .acad-fellow-col', { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.acad-degrees-col', { x: -70, y: -30, opacity: 0.2, duration: 0.32 }, 0.68)
-          .to('.acad-fellow-col', { x: 70, y: 30, scale: 0.84, opacity: 0.2, duration: 0.32 }, 0.68);
+          .fromTo('.abt-academic-stage-header .section-heading', { x: -48 }, { x: 0, duration: 0.32 }, 0)
+          .fromTo('.acad-degrees-col', { x: -56, y: 32 }, { x: 0, y: 0, duration: 0.36 }, 0)
+          .fromTo('.acad-fellow-col', { x: 56, y: -28, scale: 0.92 }, { x: 0, y: 0, scale: 1, duration: 0.36 }, 0.03)
+          .to('.acad-degrees-col, .acad-fellow-col', { x: 0, y: 0, scale: 1, duration: 0.32 }, 0.4)
+          .to('.acad-degrees-col', { x: -32, y: -16, duration: 0.28 }, 0.72)
+          .to('.acad-fellow-col', { x: 32, y: 16, duration: 0.28 }, 0.72);
 
-        // ── 4. MILESTONE LEDGER — Dual-Visual Stage Growth + Exit ──
+        // ── 4. MILESTONE LEDGER — Horizontal split & dual-image wipe ──
         const ledgerTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.about-ledger-stage',
-            start: 'top 95%',
-            end: 'bottom 5%',
-            scrub: 0.8,
+            start: 'top 88%',
+            end: 'bottom 12%',
+            scrub: 0.78,
+            invalidateOnRefresh: true,
           },
         });
 
         ledgerTl
-          .fromTo('.abt-ledger-stage-header .section-heading', { x: -55, color: '#5a738c', opacity: 0.25 }, { x: 0, color: '#09223a', opacity: 1, duration: 0.34 }, 0)
-          .fromTo('.ledger-filter-bar', { x: 65, opacity: 0.2 }, { x: 0, opacity: 1, duration: 0.34 }, 0)
-          .fromTo('.ledger-list-col', { x: -90, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.36 }, 0)
-          .fromTo('.ledger-visual-col', { scale: 0.68, x: 90, y: 55, opacity: 0.15 }, { scale: 1.02, x: 0, y: 0, opacity: 1, duration: 0.36 }, 0)
-          .to('.ledger-visual-col', { scale: 1, x: 0, y: 0, opacity: 1, duration: 0.32 }, 0.36)
-          .to('.ledger-list-col', { x: -60, opacity: 0.2, duration: 0.32 }, 0.68)
-          .to('.ledger-visual-col', { scale: 0.8, y: -40, opacity: 0.2, duration: 0.32 }, 0.68);
+          .fromTo('.abt-ledger-stage-header .section-heading', { x: -42 }, { x: 0, duration: 0.32 }, 0)
+          .fromTo('.ledger-filter-bar', { x: 42 }, { x: 0, duration: 0.32 }, 0)
+          .fromTo('.ledger-list-col', { x: -52 }, { x: 0, duration: 0.36 }, 0.02)
+          .fromTo('.ledger-visual-col', { x: 56, y: 28, scale: 0.93 }, { x: 0, y: 0, scale: 1, duration: 0.36 }, 0.02)
+          .to('.ledger-visual-col, .ledger-list-col', { x: 0, y: 0, scale: 1, duration: 0.32 }, 0.4)
+          .to('.ledger-list-col', { x: -30, duration: 0.28 }, 0.72)
+          .to('.ledger-visual-col', { y: -22, scale: 0.96, duration: 0.28 }, 0.72);
 
         // ── 5. CTA RIBBON — Handoff to Footer ──
         const ctaTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.about-cta-ribbon',
-            start: 'top 95%',
-            end: 'bottom 10%',
-            scrub: 0.75,
+            start: 'top 94%',
+            end: 'bottom 20%',
+            scrub: 0.7,
+            invalidateOnRefresh: true,
           },
         });
         ctaTl
-          .fromTo('.about-cta-flex > div:first-child', { x: -85, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .fromTo('.about-cta-actions', { x: 85, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .to('.about-cta-flex', { scale: 1, opacity: 1, duration: 0.34 }, 0.38)
-          .to('.about-cta-flex', { scale: 0.9, y: -24, opacity: 0.32, duration: 0.28 }, 0.72);
-      }, pageRef);
+          .fromTo('.about-cta-flex > div:first-child', { x: -52 }, { x: 0, duration: 0.42 }, 0)
+          .fromTo('.about-cta-actions', { x: 52 }, { x: 0, duration: 0.42 }, 0);
+      }, scopeEl);
 
-      return () => ctx.revert();
+      const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
+      return () => {
+        clearTimeout(timer);
+        ctx.revert();
+      };
     });
 
     return () => mm.revert();
@@ -220,59 +216,84 @@ export default function About() {
 
   return (
     <div ref={pageRef} className="about-root">
-      {/* ── 1. EDITORIAL CENTERED HERO WITH CIRCULAR PORTRAIT ── */}
+      {/* ── 1. ASYMMETRIC EDITORIAL MONOGRAPH HERO ── */}
       <section className="about-hero-stage" aria-label="Biography Overview">
-        <div className="about-hero-wedge" aria-hidden="true" />
+        <SectionBackground variant="cardiac-particles" theme="light" focalX={0.28} focalY={0.48} density={0.95} />
+        <div className="about-hero-teal-accent" aria-hidden="true" />
 
         <div className="container abt-z1">
-          <div className="about-hero-center">
-            {/* Heading and Introductory Text */}
-            <p className="about-hero-kicker">
-              Clinical Monograph · King George’s Medical College Alumnus
-            </p>
-            <SplitHeading as="h1" className="about-display-title" text="Dr. Praveen Chandra" />
-            <p className="about-role-sub">
-              {DOCTOR.title} · {DOCTOR.hospital}
-            </p>
-            <p className="about-short-bio">
-              Chairman of Interventional Cardiology at Medanta – The Medicity and pioneer of TAVI, MitraClip, and percutaneous myocardial laser revascularization in India.
-            </p>
-
-            {/* Main Circular Portrait */}
-            <div className="about-portrait-center">
-              <div className="about-portrait-frame-center">
+          <div className="about-hero-grid">
+            <div className="about-hero-media-col">
+              <div className="about-portrait-frame">
                 <ResponsiveImage
                   src={DOCTOR.images.profile}
                   alt="Dr. Praveen Chandra — Chairman, Interventional Cardiology at Medanta"
                   priority
                   objectFit="cover"
-                  objectPosition="center 35%"
-                  sizes="(max-width: 600px) 80vw, 400px"
+                  objectPosition="center 24%"
+                  sizes="(max-width: 900px) 92vw, 440px"
                 />
+                <div className="about-portrait-caption">
+                  <span className="tabular-nums">Padma Shri · 2016</span>
+                  <span>Medanta – The Medicity, Gurugram</span>
+                </div>
+              </div>
+
+              <div className="about-podium-inset" aria-hidden="true">
+                <div className="about-podium-img">
+                  <ResponsiveImage
+                    src={DOCTOR.images.awardPodium}
+                    alt=""
+                    objectFit="cover"
+                    sizes="180px"
+                  />
+                </div>
+                <span>Rashtrapati Bhavan</span>
               </div>
             </div>
 
-            {/* Labels, Professional Details & Buttons Below Image */}
-            <div className="about-portrait-caption-center">
-              Padma Shri 2016 · Medanta – The Medicity, Gurugram
-            </div>
-            <div className="about-hero-facts-mini">
-              <span className="about-fact-chip">MBBS 1985 · MD 1989 · DM Cardiology 1991</span>
-              <span className="about-fact-chip">FACC · FESC · FSCAI · FAPSIC · FCSI</span>
-              <span className="about-fact-chip">Padma Shri Award (2016)</span>
-            </div>
-            <div className="about-hero-center-actions">
-              <AppointmentButton variant="primary" size="lg" label="Book Consultation" />
-              <Link to="/treatments" className="btn-clinical btn-clinical--secondary">
-                Clinical Specialties →
-              </Link>
+            <div className="about-hero-copy-col">
+              <div className="about-hero-kicker">
+                Clinical Monograph · King George’s Medical College Alumnus
+              </div>
+              <SplitHeading as="h1" className="about-display-title" text="Dr. Praveen Chandra" />
+              <p className="about-role-sub">
+                {DOCTOR.title} · {DOCTOR.hospital}
+              </p>
+              <p className="about-short-bio">
+                Chairman of Interventional Cardiology at Medanta – The Medicity and pioneer of TAVI, MitraClip, and percutaneous myocardial laser revascularization in India. Over three decades of clinical leadership across complex coronary and structural heart therapies.
+              </p>
+
+              <dl className="about-credentials-ledger">
+                <div className="about-credential-cell">
+                  <dt>Medical Lineage</dt>
+                  <dd className="tabular-nums">MBBS 1985 · MD 1989 · DM 1991</dd>
+                </div>
+                <div className="about-credential-cell">
+                  <dt>Global Fellowships</dt>
+                  <dd>FACC · FESC · FSCAI · FAPSIC · FCSI</dd>
+                </div>
+                <div className="about-credential-cell">
+                  <dt>National Recognition</dt>
+                  <dd className="tabular-nums">Padma Shri Awardee (2016)</dd>
+                </div>
+              </dl>
+
+              <div className="about-hero-actions">
+                <AppointmentButton variant="primary" size="lg" label="Book Consultation" />
+                <Link to="/treatments" className="btn-clinical btn-clinical--secondary">
+                  Clinical Specialties →
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 2. CAREER TRAJECTORY — 3-ERA STEPPER + INTERACTIVE 3-PHOTO TRIPTYCH ── */}
+      {/* ── 2. CAREER TRAJECTORY — 3-ERA STEPPER + EXPANDING 3-PHOTO TRIPTYCH ── */}
       <section className="section about-career-stage" aria-label="Career Milestones">
+        <SectionBackground variant="vascular-flow" theme="light" density={0.9} />
+
         <div className="container abt-z1">
           <div className="stage-header-row abt-career-stage-header">
             <div>
@@ -317,7 +338,6 @@ export default function About() {
             })}
           </div>
 
-          {/* 3-Photo Visual Triptych: Active era takes focal prominence while others stay visible */}
           <div className="career-triptych-row">
             {CAREER_TIMELINE.map((era, idx) => {
               const isActive = careerCycle.activeIndex === idx;
@@ -368,8 +388,10 @@ export default function About() {
         </div>
       </section>
 
-      {/* ── 3. KGMC QUALIFICATIONS & GLOBAL FELLOWSHIPS (SAPPHIRE CONTRAST) ── */}
+      {/* ── 3. KGMC QUALIFICATIONS & GLOBAL FELLOWSHIPS (SAPPHIRE CONTRAST + ORBITAL HARMONICS) ── */}
       <section className="section about-academic-stage" aria-label="Academic Qualifications and Fellowships">
+        <SectionBackground variant="valve-harmonics" theme="dark" focalX={0.76} focalY={0.54} />
+
         <div className="container abt-z1">
           <div className="stage-header-row abt-academic-stage-header">
             <div>
@@ -450,6 +472,8 @@ export default function About() {
 
       {/* ── 4. HONORS & FIRSTS — DUAL-VISUAL EDITORIAL LEDGER ── */}
       <section className="section about-ledger-stage" aria-label="Honors and Milestones">
+        <SectionBackground variant="cardiac-particles" theme="light" focalX={0.72} focalY={0.5} density={0.85} />
+
         <div className="container abt-z1">
           <div className="about-stage-header abt-ledger-stage-header">
             <div>
@@ -511,7 +535,6 @@ export default function About() {
               })}
             </div>
 
-            {/* Dual-Image Milestone Showcase */}
             <div className="ledger-visual-col">
               <div className="ledger-dual-stage">
                 <AnimatePresence mode="wait">
@@ -556,9 +579,10 @@ export default function About() {
         </div>
       </section>
 
-      {/* ── 5. COMPACT CTA RIBBON ── */}
+      {/* ── 5. COMPACT CTA RIBBON WITH SCRUBBED ECG ── */}
       <section className="about-cta-ribbon" aria-label="Schedule Consultation">
-        <div className="container">
+        <HeartAnimation variant="ecg" />
+        <div className="container abt-z1">
           <div className="about-cta-flex">
             <div>
               <h2>Evaluate Non-Surgical Valve &amp; Coronary Options</h2>

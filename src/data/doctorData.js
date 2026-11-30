@@ -32,7 +32,6 @@ export const DOCTOR = {
     mitraclip: '/images/illustrations/mitraclip-repair-diagram.webp',
     stentIvl: '/images/illustrations/coronary-stent-ivl.webp',
     devices: '/images/illustrations/leadless-pacemaker-endovascular.webp',
-    hospitalConcept: '/images/illustrations/hospital-atrium-concept.webp',
   },
 };
 

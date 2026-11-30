@@ -1,11 +1,11 @@
-// Footer.jsx – Institutional footer with scroll-rise reveal & individual staggered element wave animations
+// Footer.jsx – Elevated architectural footer with animated cardiac horizon backdrop & reversible individual wave reveals
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import SectionBackground from '../backgrounds/SectionBackground';
 import { CONTACT_INFO, FELLOWSHIPS } from '../../data/doctorData';
 import './Footer.css';
-import { refreshScrollTriggers } from '../../hooks/useScrollAnimation';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,142 +29,142 @@ const TREATMENT_LINKS = [
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-let footerCtxRef = { current: null };
-
 export default function Footer() {
   const footerRef = useRef(null);
 
   useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return undefined;
+
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // 0. Set initial hidden state for all footer elements so they don't flash visible before ScrollTrigger
-        gsap.set('.footer-wordmark, .footer-role-line, .footer-bio-brief, .footer-fellowship-item, .footer-col-heading, .footer-link-item, .footer-contact-row, .footer-divider-rule, .footer-legal, .footer-disclaimer', { opacity: 0, y: 20 });
-
-        // 1. Footer overlap — emerge from below and rise over the last section as it enters viewport
+        // Subtle architectural curtain overlap slide on scroll
         gsap.fromTo(
-          '.site-footer',
-          { y: 50 },
+          '.footer-rise-wrap',
+          { y: 26 },
           {
-            y: -30,
+            y: 0,
             ease: 'none',
             scrollTrigger: {
-              trigger: '.site-footer',
-              start: 'top 100%',
-              end: 'top 30%',
+              trigger: el,
+              start: 'top 98%',
+              end: 'top 42%',
               scrub: 0.5,
+              invalidateOnRefresh: true,
             },
           }
         );
 
-        // 2. Top sapphire accent rule expands across from center (reversible + replayable)
+        // Top hairline horizon expands cleanly from center
         gsap.fromTo(
           '.footer-top-accent',
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.85,
+            duration: 0.6,
             ease: 'power3.out',
             scrollTrigger: {
-              trigger: '.site-footer',
-              start: 'top 94%',
-              end: 'bottom 40%',
+              trigger: el,
+              start: 'top 95%',
+              end: 'bottom 20%',
               toggleActions: 'play reverse play reverse',
+              invalidateOnRefresh: true,
             },
           }
         );
 
-        // 3. Individual staggered wave animation for EVERY element in the footer.
-        //    Reversible + replayable so it re-runs whenever the footer is revisited.
+        // Individual progressive wave reveal across footer headings, copy, links, badges & legal bar
         const itemsTl = gsap.timeline({
           scrollTrigger: {
-            trigger: '.site-footer',
-            start: 'top 90%',
-            end: 'bottom 35%',
+            trigger: el,
+            start: 'top 92%',
+            end: 'bottom 15%',
             toggleActions: 'play reverse play reverse',
+            invalidateOnRefresh: true,
+            onRefresh: (self) => {
+              if (self.isActive) itemsTl.progress(1);
+            },
           },
         });
 
         itemsTl
           .fromTo(
             '.footer-wordmark',
-            { x: -32, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+            { x: -28, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.38, ease: 'power3.out' },
             0
           )
           .fromTo(
             '.footer-role-line',
-            { y: 18, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' },
-            0.08
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.34, ease: 'power2.out' },
+            0.05
           )
           .fromTo(
             '.footer-bio-brief',
-            { y: 18, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.48, ease: 'power2.out' },
-            0.14
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+            0.09
           )
           .fromTo(
             '.footer-fellowship-item',
-            { y: 14, scale: 0.88, opacity: 0 },
-            { y: 0, scale: 1, opacity: 1, duration: 0.36, stagger: 0.055, ease: 'back.out(1.6)' },
-            0.22
+            { y: 12, scale: 0.9, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.28, stagger: 0.035, ease: 'back.out(1.5)' },
+            0.14
           )
           .fromTo(
             '.footer-col-heading',
-            { y: 16, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.44, stagger: 0.09, ease: 'power2.out' },
-            0.12
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.34, stagger: 0.06, ease: 'power2.out' },
+            0.08
           )
           .fromTo(
             '.footer-link-item',
-            { x: -16, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.36, stagger: 0.042, ease: 'power2.out' },
-            0.22
+            { x: -14, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.28, stagger: 0.028, ease: 'power2.out' },
+            0.14
           )
           .fromTo(
             '.footer-contact-row',
-            { x: 22, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.42, stagger: 0.075, ease: 'power2.out' },
-            0.26
+            { x: 18, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.32, stagger: 0.05, ease: 'power2.out' },
+            0.16
           )
           .fromTo(
             '.footer-divider-rule',
             { scaleX: 0 },
-            { scaleX: 1, duration: 0.7, ease: 'power3.out' },
-            0.35
+            { scaleX: 1, duration: 0.45, ease: 'power3.out' },
+            0.22
           )
           .fromTo(
             '.footer-legal',
-            { x: -22, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.45, ease: 'power2.out' },
-            0.44
+            { x: -18, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.32, ease: 'power2.out' },
+            0.28
           )
           .fromTo(
             '.footer-disclaimer',
-            { x: 22, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.45, ease: 'power2.out' },
-            0.48
+            { x: 18, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.32, ease: 'power2.out' },
+            0.31
           );
-      }, footerRef);
+      }, el);
 
-      footerCtxRef.current = ctx;
-      const timer = setTimeout(() => refreshScrollTriggers(), 150);
-      return () => {
-        clearTimeout(timer);
-        ctx.revert();
-      };
+      return () => ctx.revert();
     });
+
     return () => mm.revert();
   }, []);
 
   return (
     <footer className="site-footer" role="contentinfo" ref={footerRef}>
+      <SectionBackground variant="footer-horizon" theme="light" density={0.85} />
       <div className="footer-top-accent" aria-hidden="true" />
       <div className="container footer-rise-wrap">
         <div className="footer-top-grid">
           <div className="footer-brand-col">
-            <Link to="/" className="footer-wordmark" data-reveal>
+            <Link to="/" className="footer-wordmark">
               Dr. Praveen Chandra
             </Link>
             <p className="footer-role-line">
@@ -208,11 +208,11 @@ export default function Footer() {
           <div className="footer-contact-col">
             <h3 className="footer-col-heading">Medanta OPD &amp; Contact</h3>
             <dl className="footer-contact-dl">
-              <div className="footer-contact-row" data-reveal>
+              <div className="footer-contact-row">
                 <dt>Location</dt>
                 <dd>{CONTACT_INFO.hospital}, Sector 38, Gurugram 122001</dd>
               </div>
-              <div className="footer-contact-row" data-reveal>
+              <div className="footer-contact-row">
                 <dt>Coordinator</dt>
                 <dd className="tabular-nums">
                   <a href={`tel:${CONTACT_INFO.phones[0]}`}>{CONTACT_INFO.phones[0]}</a>
@@ -220,13 +220,13 @@ export default function Footer() {
                   <a href={`tel:${CONTACT_INFO.phones[1]}`}>{CONTACT_INFO.phones[1]}</a>
                 </dd>
               </div>
-              <div className="footer-contact-row" data-reveal>
+              <div className="footer-contact-row">
                 <dt>Email</dt>
                 <dd>
                   <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
                 </dd>
               </div>
-              <div className="footer-contact-row" data-reveal>
+              <div className="footer-contact-row">
                 <dt>24/7 Cardiac Emergency</dt>
                 <dd className="tabular-nums">
                   <a href={`tel:${CONTACT_INFO.emergencyLine}`} className="footer-emergency-link">

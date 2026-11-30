@@ -1,142 +1,193 @@
-/* Media.css – Multi-Frame Cinema Hero, Full-Width Video Deck, Broadsheet Archive & Clinical Mosaic */
+/* Media.css – Screening Theater Split Hero, Full-Width Video Deck, Broadsheet Archive & Clinical Mosaic */
 
 .med-z1 {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
-/* ── 1. FULL-WIDTH CINEMA HERO WITH OVERLAY TYPOGRAPHY ── */
+/* ── 1. WIDESCREEN SCREENING THEATER SPLIT HERO ── */
 .media-cinema-hero {
   position: relative;
-  padding: 0;
-  overflow: hidden;
-  border-bottom: 1px solid var(--border-hairline);
-  .min-height: 70vh;
+  padding: clamp(32px, 5vw, 56px) 0 clamp(40px, 5.5vw, 68px);
+  overflow: clip;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  min-height: clamp(500px, 68vh, 660px);
   display: flex;
   align-items: center;
-}
-
-.media-hero-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-
-.media-hero-bg img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.media-hero-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    180deg,
-    rgba(9, 34, 58, 0.45) 0%,
-    rgba(9, 34, 58, 0.60) 40%,
-    rgba(9, 34, 58, 0.80) 100%
-  );
-  backdrop-filter: blur(4px);
-}
-
-.med-hero-center {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  padding: clamp(32px, 5vw, 56px) 1rem clamp(40px, 6vw, 64px);
-  max-width: 720px;
-  margin: 0 auto;
+  background: var(--stage-cinema);
   color: #ffffff;
 }
 
-.med-hero-kicker-chip {
-  display: inline-flex;
+.med-hero-split {
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  gap: clamp(2rem, 4vw, 3.75rem);
   align-items: center;
-  gap: 0.5rem;
+}
+
+.med-hero-kicker {
+  display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
   color: #7ec8f0;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0.35rem 0.9rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-.med-chip-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: #7ec8f0;
-  box-shadow: 0 0 10px #7ec8f0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(126, 200, 240, 0.35);
+  margin-bottom: 1rem;
 }
 
 .med-hero-title {
-  font-size: clamp(2.6rem, 4.5vw, 4.2rem);
+  font-size: clamp(2.35rem, 4.1vw, 3.75rem);
   letter-spacing: -0.03em;
   color: #ffffff;
-  line-height: 1.05;
-  margin: 0 0 1rem;
-  max-width: 100%;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  line-height: 1.07;
+  margin-bottom: 1rem;
 }
 
 .med-hero-lead {
-  font-size: 1.05rem;
-  color: rgba(255, 255, 255, 0.95);
-  line-height: 1.6;
-  margin-bottom: 1.5rem;
-  max-width: 52ch;
-  margin-left: auto;
-  margin-right: auto;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  font-size: 1.03rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.62;
+  margin-bottom: 1.6rem;
+  max-width: 50ch;
 }
 
-.med-hero-center-actions {
+.med-hero-actions {
   display: flex;
   align-items: center;
   gap: 0.9rem;
   flex-wrap: wrap;
-  justify-content: center;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.med-hero-video-label {
+.med-hero-reel-cue {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem;
+  align-items: baseline;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.med-reel-index {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-gold-light);
+  letter-spacing: 0.04em;
+}
+
+.med-reel-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.4;
+}
+
+.med-hero-theater-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.med-hero-stage-card {
+  position: relative;
+  height: clamp(280px, 38vh, 370px);
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  background: #041626;
+}
+
+.med-hero-stage-card img {
+  transition: transform 420ms var(--ease-out-expo);
+}
+
+.med-hero-stage-card:hover img {
+  transform: scale(1.04);
+}
+
+.med-stage-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 34, 58, 0.08) 0%, rgba(5, 34, 58, 0.84) 100%);
+  pointer-events: none;
+}
+
+.med-stage-overlay-meta {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 1.15rem;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.med-stage-cat {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #7ec8f0;
-  padding: 0.45rem 1rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  margin-bottom: 0.75rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-gold-light);
+  letter-spacing: 0.04em;
 }
 
-.med-video-badge {
-  color: #7ec8f0;
+.med-stage-play {
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }
 
-.med-video-title {
+.med-hero-filmstrip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.65rem;
+}
+
+.med-hero-filmstrip-thumb {
+  position: relative;
+  height: 68px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #041626;
+  opacity: 0.7;
+  transition: opacity 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.med-hero-filmstrip-thumb:hover,
+.med-hero-filmstrip-thumb.is-active {
+  opacity: 1;
+  border-color: #7ec8f0;
+  transform: translateY(-2px);
+}
+
+.med-filmstrip-num {
+  position: absolute;
+  bottom: 0.28rem;
+  right: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.08rem 0.3rem;
+  border-radius: 4px;
+  background: rgba(5, 34, 58, 0.85);
   color: #ffffff;
 }
 
 /* ── 2. WIDESCREEN VIDEO SPOTLIGHT + MULTI-COLUMN DECK ── */
 .media-archive-stage {
   background: linear-gradient(180deg, var(--canvas-azure) 0%, var(--stage-mint-tint) 100%);
-  padding: clamp(48px, 6vw, 82px) 0;
+  padding: clamp(50px, 6vw, 84px) 0;
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -387,8 +438,22 @@
 /* ── 3. BROADSHEET PRESS ARCHIVE WITH FLANKING WINGS ── */
 .media-news-stage {
   background: var(--stage-warm-stone);
-  padding: clamp(48px, 6vw, 84px) 0;
+  padding: clamp(50px, 6vw, 84px) 0;
   border-bottom: 1px solid var(--border-hairline);
+}
+
+.news-stage-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.news-stage-title-box {
+  margin: 0 auto;
+  max-width: 640px;
+}
+
+.news-stage-title-box .section-lead {
+  margin: 0.4rem auto 0;
 }
 
 .news-opposing-wrapper {
@@ -411,7 +476,7 @@
   border: 1px solid var(--border-strong);
   background: #ffffff;
   box-shadow: var(--shadow-card);
-  opacity: 0.85;
+  opacity: 0.88;
   transition: opacity 200ms ease, transform 220ms var(--ease-out-expo);
 }
 
@@ -574,8 +639,17 @@
 /* ── 4. 5-PHOTO ASYMMETRIC MOSAIC ── */
 .media-zigzag-gallery {
   background: #ffffff;
-  padding: clamp(48px, 6vw, 84px) 0;
+  padding: clamp(50px, 6vw, 84px) 0;
   border-bottom: 1px solid var(--border-hairline);
+}
+
+.gal-stage-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
 }
 
 .photo-mosaic-layout {
@@ -701,6 +775,34 @@
   line-height: 1.28;
 }
 
+/* ── 5. CTA RIBBON ── */
+.med-cta-ribbon {
+  position: relative;
+  overflow: hidden;
+  background: var(--stage-gradient);
+  color: #ffffff;
+  padding: clamp(40px, 5vw, 62px) 0;
+}
+
+.med-cta-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.med-cta-flex h2 {
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  color: #ffffff;
+  margin-bottom: 0.35rem;
+}
+
+.med-cta-flex p {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.96rem;
+}
+
 /* Lightbox Modal */
 .gal-lightbox {
   position: fixed;
@@ -780,11 +882,8 @@
 }
 
 @media (max-width: 640px) {
-  .med-hero-inset {
-    display: none;
-  }
-  .med-hero-cluster {
-    padding: 0;
+  .med-hero-filmstrip {
+    grid-template-columns: repeat(2, 1fr);
   }
   .photo-shared-viewport {
     min-height: 290px;

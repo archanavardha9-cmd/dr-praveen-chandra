@@ -1,10 +1,12 @@
-// BlogDetail.jsx – Dedicated full-length article detail page preserving exact clinical prose with ResponsiveImage & scroll choreography
+// BlogDetail.jsx – Architectural Sapphire-Slate Reading Header, Preserved Original Prose & ECG CTA Ribbon
 import { useEffect, useRef } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SplitHeading from '../../components/motion/SplitHeading';
 import ResponsiveImage from '../../components/common/ResponsiveImage';
+import SectionBackground from '../../components/backgrounds/SectionBackground';
+import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import { BLOG_POSTS } from '../../data/blogData';
 import { DOCTOR, CONTACT_INFO } from '../../data/doctorData';
 import './Blog.css';
@@ -19,65 +21,52 @@ export default function BlogDetail() {
   const otherPosts = BLOG_POSTS.filter((p) => p.slug !== slug && p.id !== slug).slice(0, 4);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    const scopeEl = pageRef.current;
+    if (!scopeEl) return undefined;
 
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        const headerMount = gsap.timeline();
+        const headerMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         headerMount
-          .fromTo('.blog-detail-hero-bg img', { scale: 1.05, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 1.2, ease: 'power3.out' })
-          .fromTo('.blog-detail-hero-overlay', { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power3.out' }, 0.1)
-          .fromTo('.blog-breadcrumbs', { x: -90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.65, ease: 'power3.out' }, 0.15)
-          .fromTo('.blog-detail-hero-inner .section-kicker', { x: -75, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 0.23)
+          .fromTo('.blog-breadcrumbs', { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.42 }, 0.04)
+          .fromTo('.blog-detail-kicker', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.42 }, 0.08)
           .fromTo(
             '.blog-detail-title .split-word-inner',
-            { yPercent: 120, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.72, stagger: 0.048, ease: 'power3.out' },
-            0.3
+            { yPercent: 110, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.56, stagger: 0.04 },
+            0.12
           )
-          .fromTo('.blog-detail-meta-bar', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.58, ease: 'power3.out' }, 0.5);
+          .fromTo('.blog-detail-meta-bar', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.24)
+          .fromTo(
+            '.blog-detail-specimen-card',
+            { clipPath: 'inset(0 0 0 100% round 20px)', scale: 1.04, opacity: 0 },
+            { clipPath: 'inset(0 0 0 0% round 20px)', scale: 1, opacity: 1, duration: 0.68 },
+            0.1
+          );
 
-        gsap.to('.blog-detail-hero-bg img', {
-          scale: 1.03,
-          duration: 6,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-
-        // ── HERO — Individual element scroll exit/re-entry (repeatable, not pinned) ──
-        const heroHide = gsap.timeline({ paused: true });
-        heroHide
-          .to('.blog-detail-hero-bg img', { opacity: 0.3, scale: 1.05, duration: 0.5 }, 0)
-          .to('.blog-detail-hero-overlay', { opacity: 0.1, duration: 0.5 }, 0)
-          .to('.blog-breadcrumbs', { opacity: 0, x: -40, duration: 0.5 }, 0)
-          .to('.blog-detail-hero-inner .section-kicker', { opacity: 0, y: -30, duration: 0.5 }, 0)
-          .to('.blog-detail-title .split-word-inner', { opacity: 0, yPercent: -60, duration: 0.6, stagger: 0.03 }, 0.05)
-          .to('.blog-detail-meta-bar', { opacity: 0, y: -30, duration: 0.5 }, 0.1);
-
-        ScrollTrigger.create({
-          trigger: '.blog-detail-hero',
-          start: 'top 85%',
-          end: 'bottom top',
-          onEnter: () => heroHide.reverse(),
-          onLeave: () => heroHide.play(),
-          onEnterBack: () => heroHide.reverse(),
-          onLeaveBack: () => heroHide.play(),
+        gsap.to('.blog-detail-specimen-card', {
+          y: -20,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.blog-detail-hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
         });
 
         gsap.fromTo(
           '.blog-sidebar',
-          { x: 90, opacity: 0.2 },
+          { x: 36 },
           {
             x: 0,
-            opacity: 1,
             ease: 'none',
             scrollTrigger: {
               trigger: '.blog-detail-stage',
-              start: 'top 92%',
+              start: 'top 90%',
               end: 'top 45%',
-              scrub: 0.75,
+              scrub: 0.65,
             },
           }
         );
@@ -85,17 +74,17 @@ export default function BlogDetail() {
         const ctaTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.blog-cta-ribbon',
-            start: 'top 95%',
-            end: 'bottom 10%',
-            scrub: 0.75,
+            start: 'top 92%',
+            end: 'bottom 15%',
+            scrub: 0.65,
           },
         });
         ctaTl
-          .fromTo('.blog-cta-inner > div:first-child', { x: -90, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .fromTo('.blog-cta-inner .btn-clinical', { x: 90, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.38 }, 0)
-          .to('.blog-cta-inner', { scale: 1, opacity: 1, duration: 0.34 }, 0.38)
-          .to('.blog-cta-inner', { scale: 0.9, y: -24, opacity: 0.32, duration: 0.28 }, 0.72);
-      }, pageRef);
+          .fromTo('.blog-cta-inner > div:first-child', { x: -55 }, { x: 0, duration: 0.4 }, 0)
+          .fromTo('.blog-cta-inner .btn-clinical', { x: 55 }, { x: 0, duration: 0.4 }, 0)
+          .to('.blog-cta-inner', { scale: 1, y: 0, duration: 0.35 }, 0.4)
+          .to('.blog-cta-inner', { scale: 0.96, y: -14, duration: 0.25 }, 0.75);
+      }, scopeEl);
 
       ScrollTrigger.refresh();
       return () => ctx.revert();
@@ -110,49 +99,56 @@ export default function BlogDetail() {
 
   return (
     <div ref={pageRef} className="blog-detail-root">
-      {/* ── 1. FULL-BLEED FEATURED IMAGE HERO WITH TITLE OVERLAY ── */}
+      {/* ── 1. ARCHITECTURAL SAPPHIRE-SLATE READING HEADER ── */}
       <section className="blog-detail-hero" aria-label={post.title}>
-        <div className="blog-detail-hero-bg" aria-hidden="true">
-          <ResponsiveImage
-            src={post.image || '/images/illustrations/coronary-stent-ivl.webp'}
-            alt={post.title}
-            priority
-            objectFit="cover"
-            sizes="100vw"
-          />
-        </div>
-        <div className="blog-detail-hero-overlay"></div>
+        <SectionBackground variant="vascular-flow" theme="dark" focalX={0.8} focalY={0.5} />
+
         <div className="container blog-z1">
-          <div className="blog-detail-hero-inner">
-            <nav className="blog-breadcrumbs" aria-label="Breadcrumb">
-              <Link to="/">Home</Link>
-              <span>/</span>
-              <Link to="/blog">Blog</Link>
-              <span>/</span>
-              <span>{post.category || 'Article'}</span>
-            </nav>
+          <div className="blog-detail-hero-grid">
+            <div className="blog-detail-hero-copy">
+              <nav className="blog-breadcrumbs" aria-label="Breadcrumb">
+                <Link to="/">Home</Link>
+                <span>/</span>
+                <Link to="/blog">Blog</Link>
+                <span>/</span>
+                <span>{post.category || 'Article'}</span>
+              </nav>
 
-            <span className="section-kicker">{post.category || 'Cardiology Clinical Monograph'}</span>
-            <SplitHeading as="h1" className="blog-detail-title" text={post.title} />
+              <div className="blog-detail-kicker">
+                {post.category || 'Cardiology Clinical Monograph'}
+              </div>
+              <SplitHeading as="h1" className="blog-detail-title" text={post.title} />
 
-            <div className="blog-detail-meta-bar">
-              <div className="blog-author-chip">
-                <img
-                  src={DOCTOR.images.profile}
-                  alt={DOCTOR.name}
-                  className="blog-author-avatar"
-                />
-                <div>
-                  <div className="blog-author-name">{DOCTOR.name}</div>
-                  <div className="blog-author-role">{DOCTOR.title}</div>
+              <div className="blog-detail-meta-bar">
+                <div className="blog-author-chip">
+                  <img
+                    src={DOCTOR.images.profile}
+                    alt={DOCTOR.name}
+                    className="blog-author-avatar"
+                  />
+                  <div>
+                    <div className="blog-author-name">{DOCTOR.name}</div>
+                    <div className="blog-author-role">{DOCTOR.title}</div>
+                  </div>
+                </div>
+
+                <div className="blog-detail-pub-meta">
+                  <span>Published: {post.date}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Medanta – The Medicity, Gurugram</span>
                 </div>
               </div>
+            </div>
 
-              <div className="blog-card-meta" style={{ margin: 0 }}>
-                <span>Published: {post.date}</span>
-                <span>·</span>
-                <span>Medanta – The Medicity, Gurugram</span>
-              </div>
+            <div className="blog-detail-specimen-card">
+              <ResponsiveImage
+                src={post.image || '/images/illustrations/coronary-stent-ivl.webp'}
+                fallbackSrc="/images/illustrations/coronary-stent-ivl.webp"
+                alt={post.title}
+                priority
+                objectFit="contain"
+                sizes="(max-width: 960px) 92vw, 440px"
+              />
             </div>
           </div>
         </div>
@@ -163,7 +159,6 @@ export default function BlogDetail() {
         <div className="container blog-z1">
           <div className="blog-detail-layout">
             <article className="blog-article-body">
-              {/* Exact unedited HTML directly as published on drpraveenchandra.com */}
               <div
                 className="blog-exact-content"
                 dangerouslySetInnerHTML={{ __html: post.contentHtml }}
@@ -205,7 +200,8 @@ export default function BlogDetail() {
 
       {/* ── 3. BOTTOM CTA ── */}
       <section className="blog-cta-ribbon" aria-label="Book Consultation">
-        <div className="container">
+        <HeartAnimation variant="ecg" color="#7dd3fc" />
+        <div className="container blog-z1">
           <div className="blog-cta-inner">
             <div>
               <h2>Consult with Padma Shri Dr. Praveen Chandra</h2>
