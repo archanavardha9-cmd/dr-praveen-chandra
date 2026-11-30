@@ -1,4 +1,4 @@
-// Media.jsx – Widescreen Screening Theater Hero, Video Library Stage, Broadsheet Press Archive & Clinical Mosaic
+// Media.jsx – Proportional 16:9 screening hero, inline video player deck, broadsheet press archive & asymmetric photo mosaic
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { gsap } from 'gsap';
@@ -10,6 +10,11 @@ import ResponsiveImage from '../../components/common/ResponsiveImage';
 import SectionBackground from '../../components/backgrounds/SectionBackground';
 import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import { useAutoCycle } from '../../hooks/useAutoCycle';
+import {
+  animateProgressiveHeader,
+  applyScrollColorShift,
+  initSectionOverlapTransitions,
+} from '../../utils/motionHelpers';
 import {
   MEDIA_VIDEOS,
   PHOTO_GALLERY,
@@ -26,13 +31,6 @@ const VIDEO_TABS = [
   { id: 'informational', label: 'Doctor Talks' },
   { id: 'media', label: 'Ceremony & Telemedicine' },
 ];
-
-const MAIN_GRAPHIC_IMAGE_MAP = {
-  procedure: '/images/treatments/valve-replacement-tavi.webp',
-  'patient-story': '/images/doctor/dr-praveen-consultation.webp',
-  informational: '/images/doctor/dr-praveen-speaking.webp',
-  media: '/images/doctor/dr-praveen-award-podium.webp',
-};
 
 export default function Media() {
   const [modalVideo, setModalVideo] = useState(null);
@@ -86,121 +84,156 @@ export default function Media() {
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // ── 1. SCREENING THEATER SPLIT HERO — Opposing entrance + aperture uncover ──
+        // ── 0. UNIFIED SECTION-OVERLAP CURTAIN STACK ──
+        initSectionOverlapTransitions(scopeEl, ':scope > section');
+
+        // ── 1. PROPORTIONAL 16:9 CINEMA HERO ──
         const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
-          .fromTo('.med-hero-kicker', { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0.04)
+          .fromTo('.med-hero-kicker', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.42 }, 0.02)
           .fromTo(
             '.med-hero-title .split-word-inner',
             { yPercent: 110, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.56, stagger: 0.04 },
-            0.08
+            { yPercent: 0, opacity: 1, duration: 0.52, stagger: 0.036 },
+            0.06
           )
-          .fromTo('.med-hero-lead', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45 }, 0.2)
-          .fromTo('.med-hero-actions > *', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.26)
-          .fromTo('.med-hero-reel-cue', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.34)
+          .fromTo('.med-hero-actions > *', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, stagger: 0.06 }, 0.16)
           .fromTo(
-            '.med-hero-stage-card',
-            { clipPath: 'inset(0 0 0 100% round 22px)', scale: 1.04, opacity: 0 },
-            { clipPath: 'inset(0 0 0 0% round 22px)', scale: 1, opacity: 1, duration: 0.72 },
-            0.08
+            '.med-letterbox-screen',
+            { clipPath: 'inset(8% 4% 8% 4% round 22px)', scale: 0.94, opacity: 0 },
+            { clipPath: 'inset(0% 0% 0% 0% round 22px)', scale: 1, opacity: 1, duration: 0.65 },
+            0.12
           )
-          .fromTo('.med-hero-filmstrip-thumb', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.06 }, 0.3);
+          .fromTo('.med-hero-reel-tab', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36, stagger: 0.05 }, 0.3);
 
-        // Scroll parallax on theater frame
-        gsap.to('.med-hero-stage-card', {
-          y: -26,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.media-cinema-hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6,
-          },
+        const heroSec = scopeEl.querySelector('.media-cinema-hero');
+        applyScrollColorShift(heroSec, {
+          fromBg: '#062038',
+          toBg: '#0a3e54',
+          accentSelector: '.med-hero-kicker',
+          fromAccent: '#7ec8f0',
+          toAccent: '#f0c975',
         });
 
-        // ── 2. VIDEO SPOTLIGHT + DECK — Spatial header converge & curtain uncover ──
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: '.media-cinema-hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          })
+          .to('.med-letterbox-screen', { scale: 0.94, y: 26, ease: 'none' }, 0)
+          .to('.med-hero-reel-rail', { y: 18, ease: 'none' }, 0);
+
+        // ── 2. VIDEO SPOTLIGHT + GRID ──
+        const arcSec = scopeEl.querySelector('.media-archive-stage');
+        animateProgressiveHeader(arcSec);
+        applyScrollColorShift(arcSec, {
+          fromGradient: 'linear-gradient(180deg, #f4f9fe 0%, #eaf6f3 100%)',
+          toGradient: 'linear-gradient(180deg, #e1effa 0%, #eef7f5 100%)',
+          accentSelector: '.med-card-cat-label',
+          fromAccent: '#097c7c',
+          toAccent: '#005b94',
+        });
+
         const dirTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.media-archive-stage',
-            start: 'top 90%',
-            end: 'bottom 10%',
-            scrub: 0.7,
+            start: 'top 92%',
+            end: 'top 24%',
+            scrub: 0.48,
+            invalidateOnRefresh: true,
           },
         });
 
         dirTl
-          .fromTo('.media-stage-header .section-heading', { x: -42 }, { x: 0, duration: 0.32, ease: 'power2.out' }, 0)
-          .fromTo('.media-filter-tabs', { x: 42 }, { x: 0, duration: 0.32, ease: 'power2.out' }, 0)
-          .fromTo(
-            '.med-main-display-stage',
-            { scale: 0.9, y: 36, clipPath: 'inset(5% 3% 5% 3% round 22px)' },
-            { scale: 1.01, y: 0, clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 0.36, ease: 'power2.out' },
-            0
-          )
-          .fromTo('.med-cards-deck-grid', { y: 34 }, { y: 0, duration: 0.36 }, 0.05)
-          .to('.med-main-display-stage', { scale: 1, y: 0, duration: 0.34 }, 0.36)
-          .to('.med-main-display-stage', { scale: 0.94, y: -22, duration: 0.3 }, 0.7)
-          .to('.med-cards-deck-grid', { y: -14, duration: 0.3 }, 0.7);
+          .fromTo('.med-main-display-stage', { scale: 1.07, y: 26, opacity: 0.35 }, { scale: 1, y: 0, opacity: 1, duration: 0.48 }, 0.04)
+          .fromTo('.med-uniform-video-card', { y: 34, scale: 0.92, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.38, stagger: 0.05 }, 0.14);
 
-        // ── 3. BROADSHEET PRESS ARCHIVE — Centerpiece + Flanking Wings spread ──
+        // ── 3. BROADSHEET PRESS ARCHIVE — Shrinking Center Feature & Crossing Wings ──
+        const newsSec = scopeEl.querySelector('.media-news-stage');
+        animateProgressiveHeader(newsSec);
+        applyScrollColorShift(newsSec, {
+          fromBg: '#f6f4ef',
+          toBg: '#eaf3fa',
+          accentSelector: '.clip-source-label',
+          fromAccent: '#005b94',
+          toAccent: '#097c7c',
+        });
+
         const newsTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.media-news-stage',
-            start: 'top 90%',
-            end: 'bottom 10%',
-            scrub: 0.7,
+            start: 'top 92%',
+            end: 'top 22%',
+            scrub: 0.48,
+            invalidateOnRefresh: true,
           },
         });
 
         newsTl
-          .fromTo('.news-stage-header .section-heading', { y: -28 }, { y: 0, duration: 0.32 }, 0)
-          .fromTo('.news-opposing-stage', { scale: 0.88, y: 40 }, { scale: 1.01, y: 0, duration: 0.36 }, 0.02)
-          .fromTo('.news-wing-prev', { x: -64, rotate: -6 }, { x: 0, rotate: -2.5, duration: 0.36 }, 0.04)
-          .fromTo('.news-wing-next', { x: 64, rotate: 6 }, { x: 0, rotate: 2.5, duration: 0.36 }, 0.04)
-          .to('.news-opposing-stage', { scale: 1, y: 0, duration: 0.34 }, 0.36)
-          .to('.news-opposing-stage', { scale: 0.92, y: -24, duration: 0.3 }, 0.7);
+          .fromTo('.news-opposing-stage', { scale: 1.08, y: 28, opacity: 0.35 }, { scale: 1, y: 0, opacity: 1, duration: 0.48 }, 0.04)
+          .fromTo('.news-wing-prev', { x: -56, rotate: -6, scale: 0.85, opacity: 0.3 }, { x: 0, rotate: -2, scale: 1, opacity: 0.88, duration: 0.46 }, 0.08)
+          .fromTo('.news-wing-next', { x: 56, rotate: 6, scale: 0.85, opacity: 0.3 }, { x: 0, rotate: 2, scale: 1, opacity: 0.88, duration: 0.46 }, 0.08);
 
-        // ── 4. 5-PHOTO MOSAIC — Iris aperture uncover & rail parallax ──
+        // ── 4. 5-PHOTO CONTACT SHEET — Expanding Clip Aperture & Wave Tiles ──
+        const galSec = scopeEl.querySelector('.media-zigzag-gallery');
+        animateProgressiveHeader(galSec);
+        applyScrollColorShift(galSec, {
+          fromBg: '#ffffff',
+          toBg: '#eef6fd',
+        });
+
         const galTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.media-zigzag-gallery',
-            start: 'top 90%',
-            end: 'bottom 10%',
-            scrub: 0.7,
+            start: 'top 92%',
+            end: 'top 22%',
+            scrub: 0.48,
+            invalidateOnRefresh: true,
           },
         });
 
         galTl
-          .fromTo('.gal-stage-header .section-heading', { y: -28 }, { y: 0, duration: 0.32 }, 0)
           .fromTo(
             '.photo-shared-viewport',
-            { scale: 0.9, y: 38, clipPath: 'inset(7% 8% 7% 8% round 22px)' },
-            { scale: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 0.38 },
-            0
+            { clipPath: 'inset(7% 9% 7% 9% round 22px)', scale: 1.07, opacity: 0.35 },
+            { clipPath: 'inset(0% 0% 0% 0% round 22px)', scale: 1, opacity: 1, duration: 0.48 },
+            0.04
           )
-          .fromTo('.photo-mosaic-rail', { x: 48 }, { x: 0, duration: 0.36 }, 0.04)
-          .to('.photo-shared-viewport', { scale: 1, y: 0, duration: 0.32 }, 0.38)
-          .to('.photo-shared-viewport', { scale: 0.94, y: -20, duration: 0.3 }, 0.7)
-          .to('.photo-mosaic-rail', { x: -24, duration: 0.3 }, 0.7);
+          .fromTo('.photo-mosaic-tile', { y: 36, scale: 0.88, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.38, stagger: 0.05 }, 0.16);
 
-        // ── 5. CONSULTATION CTA RIBBON ──
+        // ── 5. CTA FINALE ──
+        const ctaSec = scopeEl.querySelector('.med-cta-ribbon');
+        applyScrollColorShift(ctaSec, {
+          fromGradient: 'linear-gradient(135deg, #094d7a 0%, #0a6394 55%, #0b6e80 100%)',
+          toGradient: 'linear-gradient(135deg, #06395c 0%, #0a5875 55%, #0c787a 100%)',
+        });
+
         const ctaTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.med-cta-ribbon',
-            start: 'top 92%',
-            end: 'bottom 15%',
-            scrub: 0.65,
+            start: 'top 94%',
+            end: 'top 42%',
+            scrub: 0.45,
+            invalidateOnRefresh: true,
           },
         });
-        ctaTl
-          .fromTo('.med-cta-flex > div:first-child', { x: -55 }, { x: 0, duration: 0.4 }, 0)
-          .fromTo('.med-cta-actions', { x: 55 }, { x: 0, duration: 0.4 }, 0)
-          .to('.med-cta-flex', { y: 0, scale: 1, duration: 0.35 }, 0.4)
-          .to('.med-cta-flex', { y: -14, scale: 0.96, duration: 0.25 }, 0.75);
+        ctaTl.fromTo(
+          '.med-cta-center > *',
+          { y: 26, scale: 0.96, opacity: 0.28 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
+          0
+        );
       }, scopeEl);
 
-      return () => ctx.revert();
+      const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
+      return () => {
+        clearTimeout(timer);
+        ctx.revert();
+      };
     });
 
     return () => mm.revert();
@@ -218,13 +251,13 @@ export default function Media() {
         if (cards.length) {
           gsap.fromTo(
             cards,
-            { opacity: 0, y: 20, scale: 0.97 },
+            { opacity: 0, y: 16, scale: 0.97 },
             {
               opacity: 1,
               y: 0,
               scale: 1,
-              duration: 0.4,
-              stagger: 0.05,
+              duration: 0.36,
+              stagger: 0.04,
               clearProps: 'transform,opacity',
               ease: 'power3.out',
             }
@@ -243,108 +276,107 @@ export default function Media() {
   const prevArticle = NEWS_ARTICLES[(newsIndex - 1 + NEWS_ARTICLES.length) % NEWS_ARTICLES.length];
   const nextArticle = NEWS_ARTICLES[(newsIndex + 1) % NEWS_ARTICLES.length];
   const activePhoto = PHOTO_GALLERY[photoIndex];
+  const spotlightPreview = activeInlineVideo || filteredVideos[0] || currentHeroVideo;
 
   return (
     <div ref={pageRef} className="media-root">
-      {/* ── 1. WIDESCREEN SCREENING THEATER SPLIT HERO ── */}
+      {/* ── 1. PROPORTIONAL 16:9 SCREENING THEATER HERO ── */}
       <section className="media-cinema-hero" aria-label="Clinical Cinema Hero">
         <SectionBackground
           variant="cine-reel"
           theme="dark"
-          focalX={0.72}
-          focalY={0.48}
+          focalX={0.5}
+          focalY={0.5}
           backdropImage={currentHeroVideo.thumbnail}
         />
 
-        <div className="container med-z1">
-          <div className="med-hero-split">
-            <div className="med-hero-copy">
+        <div className="container med-z1 med-hero-shell">
+          <div className="med-hero-top-bar">
+            <div>
               <div className="med-hero-kicker">
                 Clinical Media Archive · Medanta Heart Institute
               </div>
               <SplitHeading as="h1" className="med-hero-title" text="Cardiology Cinema & National Press" />
-              <p className="med-hero-lead">
-                Procedure explainers, patient recovery journeys, and keynote addresses with Padma Shri Dr. Praveen Chandra at Medanta – The Medicity.
-              </p>
-
-              <div className="med-hero-actions">
-                <button
-                  type="button"
-                  className="btn-clinical btn-clinical--light"
-                  onClick={() => setModalVideo(currentHeroVideo)}
-                >
-                  Watch Featured Film ▶
-                </button>
-                <a
-                  href={DOCTOR.medantaMediaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-clinical btn-clinical--ghost-light"
-                >
-                  Medanta Press Desk ↗
-                </a>
-              </div>
-
-              <div className="med-hero-reel-cue">
-                <span className="med-reel-index tabular-nums">
-                  REEL 0{heroCycle.activeIndex + 1} / 0{heroVideos.length}
-                </span>
-                <span className="med-reel-title">{currentHeroVideo.title}</span>
-              </div>
             </div>
 
-            <div className="med-hero-theater-col">
-              <div
-                className="med-hero-stage-card"
+            <div className="med-hero-actions">
+              <button
+                type="button"
+                className="btn-clinical btn-clinical--light"
                 onClick={() => setModalVideo(currentHeroVideo)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setModalVideo(currentHeroVideo);
-                  }
-                }}
-                aria-label={`Play featured video: ${currentHeroVideo.title}`}
               >
-                <ResponsiveImage
-                  src={currentHeroVideo.thumbnail}
-                  alt={currentHeroVideo.title}
-                  priority
-                  objectFit="cover"
-                  objectPosition="center 35%"
-                  sizes="(max-width: 960px) 92vw, 560px"
-                />
-                <div className="med-stage-vignette" aria-hidden="true" />
-                <div className="med-stage-overlay-meta">
-                  <span className="med-stage-cat">{currentHeroVideo.category}</span>
-                  <span className="med-stage-play">Play Screening ▶</span>
-                </div>
-              </div>
-
-              <div className="med-hero-filmstrip" role="tablist" aria-label="Featured Video Reel Switcher">
-                {heroVideos.map((vid, idx) => (
-                  <button
-                    key={vid.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={heroCycle.activeIndex === idx}
-                    className={`med-hero-filmstrip-thumb ${heroCycle.activeIndex === idx ? 'is-active' : ''}`}
-                    onClick={() => heroCycle.selectIndex(idx)}
-                  >
-                    <ResponsiveImage src={vid.thumbnail} alt="" objectFit="cover" sizes="140px" />
-                    <span className="med-filmstrip-num tabular-nums">0{idx + 1}</span>
-                  </button>
-                ))}
-              </div>
+                Watch Screening ▶
+              </button>
+              <a
+                href={DOCTOR.medantaMediaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-clinical btn-clinical--ghost-light"
+              >
+                Medanta Press Desk ↗
+              </a>
             </div>
+          </div>
+
+          <div
+            className="med-letterbox-screen"
+            onClick={() => setModalVideo(currentHeroVideo)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setModalVideo(currentHeroVideo);
+              }
+            }}
+            aria-label={`Play featured video: ${currentHeroVideo.title}`}
+          >
+            <ResponsiveImage
+              src={currentHeroVideo.thumbnail}
+              alt={currentHeroVideo.title}
+              priority
+              objectFit="cover"
+              objectPosition="center 34%"
+              sizes="(max-width: 960px) 94vw, 960px"
+            />
+            <div className="med-stage-vignette" aria-hidden="true" />
+            <div className="med-letterbox-play" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M6.5 4.5v11l9-5.5-9-5.5z" />
+              </svg>
+            </div>
+            <div className="med-stage-overlay-meta">
+              <div>
+                <span className="med-stage-cat">
+                  REEL 0{heroCycle.activeIndex + 1} / 0{heroVideos.length} · {currentHeroVideo.category}
+                </span>
+                <p className="med-stage-heading">{currentHeroVideo.title}</p>
+              </div>
+              <span className="med-stage-play">Play Film ▶</span>
+            </div>
+          </div>
+
+          <div className="med-hero-reel-rail" role="tablist" aria-label="Featured Video Reel Switcher">
+            {heroVideos.map((vid, idx) => (
+              <button
+                key={vid.id}
+                type="button"
+                role="tab"
+                aria-selected={heroCycle.activeIndex === idx}
+                className={`med-hero-reel-tab ${heroCycle.activeIndex === idx ? 'is-active' : ''}`}
+                onClick={() => heroCycle.selectIndex(idx)}
+              >
+                <span className="tabular-nums">0{idx + 1}</span>
+                <span className="med-reel-tab-title">{vid.title}</span>
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── 2. WIDESCREEN VIDEO SPOTLIGHT + MULTI-COLUMN DECK ── */}
+      {/* ── 2. VIDEO SPOTLIGHT DECK ── */}
       <section className="section media-archive-stage" id="videos" aria-label="Complete Video Archive">
-        <SectionBackground variant="cardiac-particles" theme="light" focalX={0.5} focalY={0.42} />
+        <SectionBackground variant="cardiac-chamber" theme="light" focalX={0.5} focalY={0.44} />
 
         <div className="container med-z1">
           <div className="media-stage-header">
@@ -372,115 +404,105 @@ export default function Media() {
             </div>
           </div>
 
-          <div className="med-video-spotlight-stack">
-            <div className="med-main-display-stage">
-              <div className="med-display-mask media-reveal-mask">
-                {activeInlineVideo ? (
-                  <div className="med-active-video-player">
-                    <div className="med-iframe-box">
-                      <iframe
-                        src={`https://www.youtube.com/embed/${activeInlineVideo.youtubeId}?autoplay=1&rel=0`}
-                        title={activeInlineVideo.title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    </div>
-                    <div className="med-active-video-bar">
-                      <div>
-                        <span className="med-active-tag tabular-nums">
-                          {activeInlineVideo.category} · {activeInlineVideo.duration}
-                        </span>
-                        <h3>{activeInlineVideo.title}</h3>
-                        <p>{activeInlineVideo.description}</p>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn-clinical btn-clinical--secondary"
-                        onClick={() => setActiveInlineVideo(null)}
-                      >
-                        Close Player ✕
-                      </button>
-                    </div>
+          <div className="med-main-display-stage">
+            {activeInlineVideo ? (
+              <div className="med-active-video-player">
+                <div className="med-iframe-box">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${activeInlineVideo.youtubeId}?autoplay=1&rel=0`}
+                    title={activeInlineVideo.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+                <div className="med-active-video-bar">
+                  <div>
+                    <span className="med-active-tag tabular-nums">
+                      {activeInlineVideo.category} · {activeInlineVideo.duration}
+                    </span>
+                    <h3>{activeInlineVideo.title}</h3>
                   </div>
-                ) : (
-                  <div className="med-graphic-banner-stage">
-                    <div className="med-banner-visual">
-                      <ResponsiveImage
-                        src={MAIN_GRAPHIC_IMAGE_MAP[activeTab] || '/images/illustrations/cardiac-anatomy-bright.webp'}
-                        alt={
-                          activeTab === 'procedure'
-                            ? 'Transcatheter Valve Procedure Illustration'
-                            : activeTab === 'patient-story'
-                            ? 'Patient Consultation Scene'
-                            : activeTab === 'informational'
-                            ? 'Doctor Speaking at Symposium'
-                            : 'Medical Awards and Media Coverage'
-                        }
-                        objectFit="contain"
-                        sizes="(max-width: 900px) 92vw, 480px"
-                      />
-                    </div>
-                    <div className="med-placeholder-overlay">
-                      <span className="med-placeholder-kicker">Interactive Video Hub</span>
-                      <h3>Select Any Video Below to Watch</h3>
-                      <p>Choose a film from the deck below to view procedural walkthroughs, patient recovery journeys, and clinical talks directly inline.</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="med-cards-deck-grid" role="list" aria-label="Video Cards">
-              {filteredVideos.map((vid) => {
-                const isCurrent = activeInlineVideo?.id === vid.id;
-                return (
-                  <article
-                    key={vid.id}
-                    className={`med-uniform-video-card ${isCurrent ? 'is-playing' : ''}`}
-                    onClick={() => setActiveInlineVideo(vid)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setActiveInlineVideo(vid);
-                      }
-                    }}
-                    aria-label={`Play: ${vid.title}`}
+                  <button
+                    type="button"
+                    className="btn-clinical btn-clinical--secondary"
+                    onClick={() => setActiveInlineVideo(null)}
                   >
-                    <div className="med-card-thumb-wrap">
-                      <ResponsiveImage src={vid.thumbnail} alt={vid.title} objectFit="cover" sizes="240px" />
-                      <span className="med-card-play-overlay">
-                        {isCurrent ? 'Playing' : 'Play ▶'}
-                      </span>
-                      <span className="med-card-dur tabular-nums">{vid.duration}</span>
-                    </div>
-                    <div className="med-card-body-wrap">
-                      <span className="med-card-cat-label">{vid.category}</span>
-                      <h4>{vid.title}</h4>
-                      <p>{vid.description}</p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                    Close Player ✕
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                className="med-spotlight-banner"
+                onClick={() => setActiveInlineVideo(spotlightPreview)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveInlineVideo(spotlightPreview);
+                  }
+                }}
+              >
+                <ResponsiveImage
+                  src={spotlightPreview.thumbnail}
+                  alt={spotlightPreview.title}
+                  objectFit="cover"
+                  sizes="(max-width: 900px) 92vw, 920px"
+                />
+                <div className="med-banner-scrim" aria-hidden="true" />
+                <div className="med-banner-caption">
+                  <span className="med-placeholder-kicker">
+                    {spotlightPreview.category} · {spotlightPreview.duration}
+                  </span>
+                  <h3>{spotlightPreview.title}</h3>
+                  <span className="med-banner-cta">Play Inline Screening ▶</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="med-cards-deck-grid" role="list" aria-label="Video Cards">
+            {filteredVideos.map((vid) => {
+              const isCurrent = activeInlineVideo?.id === vid.id;
+              return (
+                <article
+                  key={vid.id}
+                  className={`med-uniform-video-card ${isCurrent ? 'is-playing' : ''}`}
+                  onClick={() => setActiveInlineVideo(vid)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveInlineVideo(vid);
+                    }
+                  }}
+                  aria-label={`Play: ${vid.title}`}
+                >
+                  <div className="med-card-thumb-wrap">
+                    <ResponsiveImage src={vid.thumbnail} alt={vid.title} objectFit="cover" sizes="360px" />
+                    <span className="med-card-dur tabular-nums">{vid.duration}</span>
+                  </div>
+                  <div className="med-card-body-wrap">
+                    <span className="med-card-cat-label">{vid.category}</span>
+                    <h4>{vid.title}</h4>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ── 3. BROADSHEET PRESS ARCHIVE WITH FLANKING PREV/NEXT CLIPPING STACK ── */}
+      {/* ── 3. BROADSHEET PRESS ARCHIVE ── */}
       <section className="section media-news-stage" aria-label="Newspaper and News Coverage">
         <SectionBackground variant="vascular-flow" theme="light" />
 
         <div className="container med-z1">
           <div className="news-stage-header">
-            <div className="news-stage-title-box">
-              <div className="section-kicker">Press Archive</div>
-              <SplitHeading as="h2" className="section-heading" text="Newspaper & National Press" />
-              <p className="section-lead">
-                Verified newspaper clippings and clinical breakthroughs featured in national dailies.
-              </p>
-            </div>
+            <div className="section-kicker">Press Archive</div>
+            <SplitHeading as="h2" className="section-heading" text="Newspaper & National Press" />
           </div>
 
           <div className="news-opposing-wrapper">
@@ -491,7 +513,7 @@ export default function Media() {
                 onClick={() => handleManualNewsChange(-1)}
                 aria-label={`Previous article: ${prevArticle.headline}`}
               >
-                <ResponsiveImage src={prevArticle.image} alt="" objectFit="cover" sizes="200px" />
+                <ResponsiveImage src={prevArticle.image} alt="" objectFit="cover" sizes="180px" />
                 <span>← Prev Feature</span>
               </button>
 
@@ -501,10 +523,10 @@ export default function Media() {
                     key={activeArticle.id}
                     custom={newsDirection}
                     className="news-opposing-card"
-                    initial={{ opacity: 0, x: newsDirection * 48 }}
+                    initial={{ opacity: 0, x: newsDirection * 40 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -newsDirection * 48 }}
-                    transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                    exit={{ opacity: 0, x: -newsDirection * 40 }}
+                    transition={{ duration: 0.36 }}
                     drag="x"
                     dragConstraints={{ left: 0, right: 0 }}
                     onDragEnd={(_, { offset }) => {
@@ -524,31 +546,26 @@ export default function Media() {
                       <ResponsiveImage
                         src={activeArticle.image}
                         alt={activeArticle.headline}
-                        objectFit="contain"
+                        objectFit="cover"
+                        objectPosition="center 15%"
                         sizes="(max-width: 900px) 92vw, 720px"
                       />
-                      <div className="news-zoom-badge">
-                        <span>Enlarge Clipping ↗</span>
-                      </div>
+                      <span className="news-zoom-badge">Enlarge Clipping ↗</span>
                     </div>
 
                     <div className="news-condensed-info">
                       <div className="news-meta-row">
                         <span className="clip-source-label">{activeArticle.source}</span>
-                        <span aria-hidden="true">·</span>
+                        <span>·</span>
                         <span className="clip-date-tag">{activeArticle.date}</span>
-                        <span aria-hidden="true">·</span>
+                        <span>·</span>
                         <span className="clip-topic-label">{activeArticle.tag}</span>
-                      </div>
-                      <h3>{activeArticle.headline}</h3>
-                      <p>{activeArticle.excerpt}</p>
-
-                      <div className="news-switch-footer">
-                        <span className="news-drag-hint">Swipe or click adjacent clippings</span>
-                        <span className="news-counter-label tabular-nums">
+                        <span className="news-counter-label tabular-nums" style={{ marginLeft: 'auto' }}>
                           {newsIndex + 1} / {NEWS_ARTICLES.length}
                         </span>
                       </div>
+                      <h3>{activeArticle.headline}</h3>
+                      <p>{activeArticle.excerpt}</p>
                     </div>
                   </motion.div>
                 </AnimatePresence>
@@ -560,20 +577,13 @@ export default function Media() {
                 onClick={() => handleManualNewsChange(1)}
                 aria-label={`Next article: ${nextArticle.headline}`}
               >
-                <ResponsiveImage src={nextArticle.image} alt="" objectFit="cover" sizes="200px" />
+                <ResponsiveImage src={nextArticle.image} alt="" objectFit="cover" sizes="180px" />
                 <span>Next Feature →</span>
               </button>
             </div>
 
             <div className="news-opposing-nav">
-              <button
-                type="button"
-                className="round-nav-btn"
-                onClick={() => handleManualNewsChange(-1)}
-                aria-label="Previous clipping"
-              >
-                ←
-              </button>
+              <button type="button" className="round-nav-btn" onClick={() => handleManualNewsChange(-1)} aria-label="Previous clipping">←</button>
               <div className="news-indicator-track">
                 {NEWS_ARTICLES.map((_, i) => (
                   <span
@@ -588,22 +598,15 @@ export default function Media() {
                   />
                 ))}
               </div>
-              <button
-                type="button"
-                className="round-nav-btn"
-                onClick={() => handleManualNewsChange(1)}
-                aria-label="Next clipping"
-              >
-                →
-              </button>
+              <button type="button" className="round-nav-btn" onClick={() => handleManualNewsChange(1)} aria-label="Next clipping">→</button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 4. 5-PHOTO ASYMMETRIC CURATED CLINICAL GALLERY ── */}
+      {/* ── 4. 5-PHOTO CLINICAL PHOTOGRAPHY ARCHIVE ── */}
       <section className="section media-zigzag-gallery" aria-label="Clinical Photography Archive">
-        <SectionBackground variant="valve-harmonics" theme="light" focalX={0.35} focalY={0.5} />
+        <SectionBackground variant="valve-harmonics" theme="light" focalX={0.5} focalY={0.5} />
 
         <div className="container med-z1">
           <div className="gal-stage-header">
@@ -612,80 +615,72 @@ export default function Media() {
               <SplitHeading as="h2" className="section-heading" text="Curated Clinical Mosaic" />
             </div>
             <p className="section-lead">
-              Select any frame across the mosaic to expand it into full-screen resolution.
+              Select any frame below to preview or expand to full-screen resolution.
             </p>
           </div>
 
-          <div className="photo-mosaic-layout">
-            <div className="photo-shared-viewport">
-              <div className="photo-viewport-mask media-reveal-mask">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activePhoto.src}
-                    className="photo-shared-slide"
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                    onClick={() => setLightboxPhoto(activePhoto)}
-                  >
-                    <ResponsiveImage
-                      src={activePhoto.src}
-                      alt={activePhoto.title}
-                      objectFit="contain"
-                      sizes="(max-width: 900px) 92vw, 760px"
-                    />
-                    <div className="photo-shared-overlay">
-                      <span className="photo-shared-cat">{activePhoto.category}</span>
-                      <h3>{activePhoto.title}</h3>
-                      <p>{activePhoto.caption}</p>
-                      <span className="photo-zoom-tag">Open full resolution ↗</span>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
+          <div className="photo-shared-viewport" onClick={() => setLightboxPhoto(activePhoto)}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePhoto.src}
+                className="photo-shared-slide"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.42 }}
+              >
+                <ResponsiveImage
+                  src={activePhoto.src}
+                  alt={activePhoto.title}
+                  objectFit="cover"
+                  objectPosition="center 20%"
+                  sizes="(max-width: 900px) 92vw, 980px"
+                />
+                <div className="photo-shared-overlay">
+                  <div>
+                    <span className="photo-shared-cat">{activePhoto.category}</span>
+                    <h3>{activePhoto.title}</h3>
+                    <p>{activePhoto.caption}</p>
+                  </div>
+                  <span className="photo-zoom-tag">Open full resolution ↗</span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-            <div className="photo-mosaic-rail">
-              {PHOTO_GALLERY.map((p, idx) => (
-                <button
-                  key={p.src}
-                  type="button"
-                  className={`photo-mosaic-tile ${idx === photoIndex ? 'is-active' : ''}`}
-                  onClick={() => setPhotoIndex(idx)}
-                  aria-label={`Show photo ${idx + 1}: ${p.title}`}
-                >
-                  <div className="photo-seq-thumb">
-                    <ResponsiveImage src={p.src} alt="" objectFit="cover" sizes="240px" />
-                  </div>
-                  <div className="photo-seq-meta">
-                    <span className="photo-seq-cat">{p.category}</span>
-                    <span className="photo-seq-label">{p.title}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
+          <div className="photo-contact-sheet">
+            {PHOTO_GALLERY.map((p, idx) => (
+              <button
+                key={p.src}
+                type="button"
+                className={`photo-mosaic-tile ${idx === photoIndex ? 'is-active' : ''}`}
+                onClick={() => setPhotoIndex(idx)}
+                aria-label={`Show photo ${idx + 1}: ${p.title}`}
+              >
+                <div className="photo-seq-thumb">
+                  <ResponsiveImage src={p.src} alt="" objectFit="cover" objectPosition="center 20%" sizes="260px" />
+                </div>
+                <span className="photo-seq-label">{p.title}</span>
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── 5. APPOINTMENT CALLOUT RIBBON ── */}
-      <section className="med-cta-ribbon" aria-label="Book Cardiac Consultation">
-        <HeartAnimation variant="ecg" color="#7dd3fc" />
+      {/* ── 5. CONSULTATION CLOSING STAGE ── */}
+      <section className="section med-cta-ribbon" aria-label="Book Cardiac Consultation">
+        <HeartAnimation variant="ecg" />
+        <SectionBackground variant="footer-horizon" theme="dark" />
         <div className="container med-z1">
-          <div className="med-cta-flex">
-            <div>
-              <h2>Have Questions After Watching a Procedure Guide?</h2>
-              <p>Book a structured OPD evaluation or angiogram second opinion at Medanta – The Medicity.</p>
-            </div>
-            <div className="med-cta-actions">
-              <AppointmentButton variant="light" size="lg" label="Book Consultation" />
-            </div>
+          <div className="med-cta-center">
+            <span className="section-kicker section-kicker--light">Medanta – The Medicity, Gurugram</span>
+            <h2>Have Questions After Watching a Procedure Guide?</h2>
+            <p>Book a structured OPD evaluation or angiogram second opinion with Dr. Praveen Chandra.</p>
+            <AppointmentButton variant="light" size="lg" label="Book Consultation" />
           </div>
         </div>
       </section>
 
-      {/* Lightbox Modal */}
       {lightboxPhoto && (
         <div
           className="gal-lightbox"
@@ -712,7 +707,6 @@ export default function Media() {
         </div>
       )}
 
-      {/* Video Modal Component */}
       {modalVideo && (
         <VideoModal video={modalVideo} onClose={() => setModalVideo(null)} />
       )}

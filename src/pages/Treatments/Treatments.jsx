@@ -1,4 +1,4 @@
-// Treatments.jsx – Procedural triad hero, scroll-controlled vascular & orbital backgrounds, varied clinical catalog & surgery duel
+// Treatments.jsx – Non-split procedural specimen hero, directory tabs, alternating asymmetric catalog bands & surgical duel
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,7 +10,12 @@ import SplitHeading from '../../components/motion/SplitHeading';
 import SectionBackground from '../../components/backgrounds/SectionBackground';
 import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import { useAutoCycle } from '../../hooks/useAutoCycle';
-import { animateNumericCounters } from '../../utils/motionHelpers';
+import {
+  animateNumericCounters,
+  animateProgressiveHeader,
+  applyScrollColorShift,
+  initSectionOverlapTransitions,
+} from '../../utils/motionHelpers';
 import { TREATMENTS, CONTACT_INFO } from '../../data/doctorData';
 import './Treatments.css';
 
@@ -80,7 +85,6 @@ export default function Treatments() {
 
   const activeProcedure = TREATMENTS[procedureCycle.activeIndex];
   const activeComp = COMPARISON_PARAMS[compCycle.activeIndex];
-
   const { selectIndex: selectProcedureIndex } = procedureCycle;
 
   useEffect(() => {
@@ -106,164 +110,181 @@ export default function Treatments() {
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // ── 1. TREATMENTS HERO — Split clinical spec + 3-layer procedural triad fan ──
+        // ── 0. UNIFIED SECTION-OVERLAP CURTAIN STACK (including individual catalog bands) ──
+        initSectionOverlapTransitions(
+          scopeEl,
+          ':scope > section:not(.trt-catalog-stage), .trt-catalog-intro-band, .trt-band-shell'
+        );
+
+        // ── 1. HERO — Centered masthead + converging 3-frame procedural showcase ──
         const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
-          .fromTo('.trt-hero-kicker', { x: -28, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0.04)
+          .fromTo('.trt-hero-kicker', { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42 }, 0.02)
           .fromTo(
             '.trt-hero-headline .split-word-inner',
             { yPercent: 110, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.55, stagger: 0.04 },
-            0.08
+            { yPercent: 0, opacity: 1, duration: 0.54, stagger: 0.036 },
+            0.06
           )
-          .fromTo('.trt-hero-lead', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45 }, 0.22)
-          .fromTo('.trt-index-item', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, stagger: 0.05 }, 0.28)
-          .fromTo('.trt-hero-actions > *', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.08 }, 0.36)
-          .fromTo('.trt-triad-main', { scale: 0.9, y: 24, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.62 }, 0.14)
-          .fromTo('.trt-triad-wing--top', { x: -34, y: -22, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.52 }, 0.26)
-          .fromTo('.trt-triad-wing--bottom', { x: 34, y: 22, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.52 }, 0.3);
+          .fromTo('.trt-hero-lead', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42 }, 0.18)
+          .fromTo('.trt-hero-actions > *', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, stagger: 0.06 }, 0.24)
+          .fromTo('.trt-triad-main', { scale: 0.92, y: 24, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.65 }, 0.16)
+          .fromTo('.trt-triad-wing--left', { x: -48, opacity: 0 }, { x: 0, opacity: 1, duration: 0.56 }, 0.22)
+          .fromTo('.trt-triad-wing--right', { x: 48, opacity: 0 }, { x: 0, opacity: 1, duration: 0.56 }, 0.22)
+          .fromTo('.trt-index-item', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, stagger: 0.04 }, 0.32);
 
         animateNumericCounters('.trt-counter-val', {
           trigger: '.treatments-hero-monument',
           start: 'top 95%',
         });
 
-        // Radial triad spread on hero scroll (reversible)
-        gsap.to('.trt-triad-wing--top', {
-          x: -24,
-          y: -18,
-          ease: 'none',
-          scrollTrigger: { trigger: '.treatments-hero-monument', start: 'top top', end: 'bottom top', scrub: 0.6 },
-        });
-        gsap.to('.trt-triad-wing--bottom', {
-          x: 24,
-          y: 18,
-          ease: 'none',
-          scrollTrigger: { trigger: '.treatments-hero-monument', start: 'top top', end: 'bottom top', scrub: 0.6 },
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: '.treatments-hero-monument',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          })
+          .to('.trt-triad-main', { scale: 0.94, y: 30, ease: 'none' }, 0)
+          .to('.trt-triad-wing--left', { scale: 1.05, x: -24, y: -14, ease: 'none' }, 0)
+          .to('.trt-triad-wing--right', { scale: 1.05, x: 24, y: -14, ease: 'none' }, 0);
+
+        // ── 2. DIRECTORY — Progressive header, shrinking specimen plate & color shift ──
+        const dirSec = scopeEl.querySelector('.trt-directory-stage');
+        animateProgressiveHeader(dirSec);
+        applyScrollColorShift(dirSec, {
+          fromGradient: 'linear-gradient(180deg, #f4f9fe 0%, #eaf6f3 100%)',
+          toGradient: 'linear-gradient(180deg, #e1eef9 0%, #eff7f5 100%)',
+          accentSelector: '.dir-rail-num',
+          fromAccent: '#005b94',
+          toAccent: '#097c7c',
         });
 
-        // ── 2. PROCEDURE DIRECTORY — Rail slide left + display wipe right ──
         const dirTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.trt-directory-stage',
-            start: 'top 88%',
-            end: 'bottom 12%',
-            scrub: 0.78,
+            start: 'top 92%',
+            end: 'top 24%',
+            scrub: 0.48,
             invalidateOnRefresh: true,
           },
         });
 
         dirTl
-          .fromTo('.dir-section-header .section-heading', { x: -42 }, { x: 0, duration: 0.32 }, 0)
-          .fromTo('.dir-section-header .section-lead', { x: 42 }, { x: 0, duration: 0.32 }, 0)
-          .fromTo('.dir-showcase-rail', { x: -48 }, { x: 0, duration: 0.36 }, 0.02)
-          .fromTo(
-            '.dir-showcase-display',
-            { clipPath: 'inset(8% 0% 8% 0% round 22px)', x: 48, scale: 0.94 },
-            { clipPath: 'inset(0% 0% 0% 0% round 22px)', x: 0, scale: 1, duration: 0.36 },
-            0.02
-          )
-          .to('.dir-showcase-display', { x: 0, scale: 1, duration: 0.32 }, 0.38)
-          .to('.dir-showcase-rail', { x: -24, duration: 0.28 }, 0.72)
-          .to('.dir-showcase-display', { x: 24, scale: 0.96, duration: 0.28 }, 0.72);
+          .fromTo('.dir-h-tab', { y: 20, scale: 0.93, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, stagger: 0.04 }, 0)
+          .fromTo('.dir-stage-plate', { scale: 1.08, y: 26, opacity: 0.35 }, { scale: 1, y: 0, opacity: 1, duration: 0.48 }, 0.08)
+          .fromTo('.dir-protocol-bar', { y: 30, scale: 0.95, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.4 }, 0.22);
 
-        // ── 3. VARIED EDITORIAL CATALOG BANDS — Distinct horizontal & spread choreography ──
-        gsap.fromTo(
-          '.trt-catalog-header-row .section-heading',
-          { x: -42 },
-          {
-            x: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.trt-catalog-header-row',
-              start: 'top 92%',
-              end: 'top 45%',
-              scrub: 0.7,
-            },
-          }
+        // ── 3. CATALOG INTRO BAND ──
+        const introBand = scopeEl.querySelector('.trt-catalog-intro-band');
+        animateProgressiveHeader(introBand);
+        applyScrollColorShift(introBand, {
+          fromBg: '#ffffff',
+          toBg: '#f3f9fe',
+        });
+
+        // ── 4. CATALOG BANDS — Complementary color shifts + shrink-to-position & crossing duo spreads ──
+        const iceBands = gsap.utils.toArray('.trt-band-shell--ice');
+        iceBands.forEach((b) =>
+          applyScrollColorShift(b, { fromBg: '#f5f9fd', toBg: '#e4f0fa', accentSelector: '.trt-cat-meta', fromAccent: '#005b94', toAccent: '#097c7c' })
+        );
+        const whiteBands = gsap.utils.toArray('.trt-band-shell--white');
+        whiteBands.forEach((b) =>
+          applyScrollColorShift(b, { fromBg: '#ffffff', toBg: '#f0f7fc' })
+        );
+        const stoneBands = gsap.utils.toArray('.trt-band-shell--stone');
+        stoneBands.forEach((b) =>
+          applyScrollColorShift(b, { fromBg: '#f6f4ef', toBg: '#eaf3fa' })
+        );
+        const sapphireBands = gsap.utils.toArray('.trt-band-shell--sapphire');
+        sapphireBands.forEach((b) =>
+          applyScrollColorShift(b, {
+            fromGradient: 'linear-gradient(155deg, #05223a 0%, #083d66 60%, #0a5870 100%)',
+            toGradient: 'linear-gradient(155deg, #04192b 0%, #094c6e 60%, #0d6d76 100%)',
+          })
         );
 
-        const panBands = gsap.utils.toArray('.trt-panorama-band');
-        panBands.forEach((band, idx) => {
-          const media = band.querySelector('.trt-panorama-visual');
-          const copy = band.querySelector('.trt-panorama-copy');
-          const fromLeft = idx % 2 === 0;
+        const stackedFeatures = gsap.utils.toArray('.trt-stacked-feature');
+        stackedFeatures.forEach((panel) => {
+          const visual = panel.querySelector('.trt-stacked-visual');
+          const points = panel.querySelectorAll('.trt-cat-points li');
           const tl = gsap.timeline({
             scrollTrigger: {
-              trigger: band,
-              start: 'top 90%',
-              end: 'bottom 10%',
-              scrub: 0.78,
+              trigger: panel,
+              start: 'top 92%',
+              end: 'top 24%',
+              scrub: 0.48,
               invalidateOnRefresh: true,
             },
           });
-          if (media && copy) {
-            tl.fromTo(
-              media,
-              { x: fromLeft ? -56 : 56, scale: 0.9 },
-              { x: 0, scale: 1.02, duration: 0.36, ease: 'power2.out' },
-              0
-            )
-              .fromTo(
-                copy,
-                { x: fromLeft ? 56 : -56, y: 20 },
-                { x: 0, y: 0, duration: 0.36, ease: 'power2.out' },
-                0
-              )
-              .to([media, copy], { x: 0, y: 0, scale: 1, duration: 0.34 }, 0.36)
-              .to(media, { scale: 0.95, x: fromLeft ? -26 : 26, duration: 0.3 }, 0.7)
-              .to(copy, { x: fromLeft ? 26 : -26, duration: 0.3 }, 0.7);
+          tl.fromTo(panel, { scale: 1.06, y: 26, opacity: 0.35 }, { scale: 1, y: 0, opacity: 1, duration: 0.46 }, 0);
+          if (visual) {
+            tl.fromTo(visual, { scale: 1.07 }, { scale: 1, duration: 0.48 }, 0.04);
+          }
+          if (points.length) {
+            tl.fromTo(points, { x: -20, opacity: 0.3 }, { x: 0, opacity: 1, duration: 0.32, stagger: 0.05 }, 0.16);
           }
         });
 
         const duoSpreads = gsap.utils.toArray('.trt-duo-spread');
         duoSpreads.forEach((spread) => {
-          const cards = spread.querySelectorAll('.trt-duo-col');
-          if (cards.length === 2) {
+          const cols = spread.querySelectorAll('.trt-duo-col');
+          if (cols.length === 2) {
+            const isRev = spread.classList.contains('is-reversed');
             const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: spread,
-                start: 'top 90%',
-                end: 'bottom 10%',
-                scrub: 0.78,
+                start: 'top 92%',
+                end: 'top 24%',
+                scrub: 0.48,
                 invalidateOnRefresh: true,
               },
             });
-            tl.fromTo(cards[0], { x: -48, y: 24 }, { x: 0, y: 0, duration: 0.38 }, 0)
-              .fromTo(cards[1], { x: 48, y: 38 }, { x: 0, y: 0, duration: 0.38 }, 0)
-              .to(cards, { x: 0, y: 0, duration: 0.34 }, 0.38)
-              .to(cards[0], { y: -18, duration: 0.28 }, 0.72)
-              .to(cards[1], { y: -26, duration: 0.28 }, 0.72);
+            tl.fromTo(
+              cols[0],
+              { x: -50, y: isRev ? 28 : -16, scale: isRev ? 0.86 : 1.07, opacity: 0.32 },
+              { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.48 },
+              0.02
+            ).fromTo(
+              cols[1],
+              { x: 50, y: isRev ? -16 : 28, scale: isRev ? 1.07 : 0.86, opacity: 0.32 },
+              { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.48 },
+              0.06
+            );
           }
         });
 
-        gsap.fromTo(
-          '.trt-comp-stage-header .section-heading',
-          { x: -42 },
-          {
-            x: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.trt-compare-stage',
-              start: 'top 92%',
-              end: 'top 45%',
-              scrub: 0.7,
-            },
-          }
-        );
+        // ── 5. COMPARISON STAGE & APPOINTMENT BANNER ──
+        const cmpSec = scopeEl.querySelector('.trt-compare-stage');
+        animateProgressiveHeader(cmpSec);
+        applyScrollColorShift(cmpSec, {
+          fromGradient: 'linear-gradient(180deg, #f6f4ef 0%, #ffffff 100%)',
+          toGradient: 'linear-gradient(180deg, #edf4fa 0%, #f5f9fd 100%)',
+        });
+
+        const apptSec = scopeEl.querySelector('.trt-appointment-banner');
+        applyScrollColorShift(apptSec, {
+          fromGradient: 'linear-gradient(155deg, #05223a 0%, #083d66 60%, #0a5870 100%)',
+          toGradient: 'linear-gradient(155deg, #07385c 0%, #0a5275 60%, #0c747a 100%)',
+        });
 
         const apptTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.trt-appointment-banner',
-            start: 'top 92%',
-            end: 'bottom 15%',
-            scrub: 0.72,
+            start: 'top 94%',
+            end: 'top 40%',
+            scrub: 0.45,
             invalidateOnRefresh: true,
           },
         });
-        apptTl
-          .fromTo('.trt-appointment-content', { scale: 0.93, y: 34 }, { scale: 1, y: 0, duration: 0.42 }, 0)
-          .to('.trt-appointment-content', { scale: 1, y: 0, duration: 0.58 }, 0.42);
+        apptTl.fromTo(
+          '.trt-appointment-content > *',
+          { y: 26, scale: 0.96, opacity: 0.28 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
+          0
+        );
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
@@ -287,26 +308,21 @@ export default function Treatments() {
         const compTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.trt-comp-content',
-            start: 'top 90%',
-            end: 'bottom 10%',
-            scrub: 0.78,
+            start: 'top 92%',
+            end: 'top 30%',
+            scrub: 0.46,
             invalidateOnRefresh: true,
           },
         });
 
         if (compareView === 'interactive') {
           compTl
-            .fromTo('.comp-param-bar', { y: 24 }, { y: 0, duration: 0.32 }, 0)
-            .fromTo('.comp-duel-col:first-child', { x: -56, rotate: -1 }, { x: 0, rotate: 0, duration: 0.36 }, 0.04)
-            .fromTo('.comp-duel-col.is-catheter', { x: 56, rotate: 1 }, { x: 0, rotate: 0, duration: 0.36 }, 0.04)
-            .fromTo('.comp-duel-divider', { scale: 0.6, rotate: -25 }, { scale: 1, rotate: 0, duration: 0.3 }, 0.1)
-            .to('.comp-duel-col', { x: 0, rotate: 0, duration: 0.34 }, 0.38)
-            .to('.comp-duel-col:first-child', { x: -30, duration: 0.28 }, 0.72)
-            .to('.comp-duel-col.is-catheter', { x: 30, duration: 0.28 }, 0.72);
+            .fromTo('.comp-param-bar', { y: 20, opacity: 0.3 }, { y: 0, opacity: 1, duration: 0.3 }, 0)
+            .fromTo('.comp-duel-col:first-child', { x: -48, scale: 0.94, opacity: 0.3 }, { x: 0, scale: 1, opacity: 1, duration: 0.4 }, 0.06)
+            .fromTo('.comp-duel-col.is-catheter', { x: 48, scale: 1.05, opacity: 0.3 }, { x: 0, scale: 1, opacity: 1, duration: 0.4 }, 0.08)
+            .fromTo('.comp-duel-divider', { scale: 0.55, opacity: 0.3 }, { scale: 1, opacity: 1, duration: 0.32 }, 0.14);
         } else {
-          compTl
-            .fromTo('.trt-table-open', { scale: 0.92, y: 30 }, { scale: 1, y: 0, duration: 0.36 }, 0)
-            .to('.trt-table-open', { scale: 1, y: 0, duration: 0.64 }, 0.36);
+          compTl.fromTo('.trt-table-open', { scale: 0.94, y: 24, opacity: 0.3 }, { scale: 1, y: 0, opacity: 1, duration: 0.44 }, 0);
         }
       }, scopeEl);
 
@@ -327,110 +343,98 @@ export default function Treatments() {
 
   return (
     <div ref={pageRef} className="treatments-root">
-      {/* ── 1. PROCEDURAL SPEC SHEET HERO + 3-LAYER DEVICE TRIAD ── */}
+      {/* ── 1. NON-SPLIT PROCEDURAL SPECIMEN TRIAD HERO ── */}
       <section className="treatments-hero-monument" aria-label="Cardiology Treatments Overview">
-        <SectionBackground variant="vascular-flow" theme="light" focalX={0.75} focalY={0.5} />
+        <SectionBackground variant="vascular-flow" theme="light" focalX={0.5} focalY={0.48} />
 
         <div className="container trt-z1">
-          <div className="trt-hero-split">
-            <div className="trt-hero-copy-col">
-              <div className="trt-hero-kicker">
-                Catheter Interventions · Non-Surgical Valve &amp; Coronary Care
+          <div className="trt-hero-top">
+            <div className="trt-hero-kicker">
+              Catheter Interventions · Non-Surgical Valve &amp; Coronary Care
+            </div>
+            <SplitHeading
+              as="h1"
+              className="trt-hero-headline"
+              text="Precision Catheter Therapies"
+            />
+            <p className="trt-hero-lead">
+              Minimally invasive procedures for aortic stenosis, mitral regurgitation, and complex coronary disease — performed on a beating heart without sternotomy.
+            </p>
+            <div className="trt-hero-actions">
+              <AppointmentButton variant="primary" size="lg" label="Book Procedure Evaluation" />
+              <a href={`tel:${CONTACT_INFO.phones[0]}`} className="btn-clinical btn-clinical--secondary tabular-nums">
+                Call {CONTACT_INFO.phones[0]}
+              </a>
+            </div>
+          </div>
+
+          <div className="trt-hero-visual-stage">
+            <div className="trt-triad-wing trt-triad-wing--left" aria-hidden="true">
+              <div className="trt-triad-wing-media">
+                <ResponsiveImage
+                  src="/images/illustrations/mitraclip-repair-diagram.webp"
+                  alt=""
+                  objectFit="cover"
+                  sizes="280px"
+                />
               </div>
+              <span>MitraClip TEER</span>
+            </div>
 
-              <SplitHeading
-                as="h1"
-                className="trt-hero-headline"
-                text="Precision Catheter Therapies"
-              />
-
-              <p className="trt-hero-lead">
-                Minimally invasive procedures for aortic stenosis, mitral regurgitation, and complex coronary disease — performed on a beating heart without sternotomy or heart-lung bypass.
-              </p>
-
-              <div className="trt-quick-index" role="navigation" aria-label="Procedure quick index">
-                {HERO_INDEX_ITEMS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`trt-index-item ${procedureCycle.activeIndex === item.treatmentIndex ? 'is-active' : ''}`}
-                    onClick={() => {
-                      procedureCycle.selectIndex(item.treatmentIndex);
-                      document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                  >
-                    <span className="tabular-nums">{item.index}</span>
-                    <span>{item.label}</span>
-                  </button>
-                ))}
+            <div className="trt-triad-main">
+              <div className="trt-triad-main-media">
+                <ResponsiveImage
+                  src="/images/treatments/valve-replacement-tavi.webp"
+                  alt="Transcatheter Aortic Valve Implantation (TAVI) Device"
+                  priority
+                  objectFit="cover"
+                  sizes="(max-width: 900px) 92vw, 620px"
+                />
               </div>
-
-              <div className="trt-hero-actions">
-                <AppointmentButton variant="primary" size="lg" label="Book Procedure Evaluation" />
-                <a href={`tel:${CONTACT_INFO.phones[0]}`} className="btn-clinical btn-clinical--secondary tabular-nums">
-                  Call {CONTACT_INFO.phones[0]}
-                </a>
-              </div>
-
-              <div className="trt-hero-metric-line">
+              <div className="trt-triad-readout">
+                <span>Transcatheter Aortic Valve Implantation (TAVI / TAVR)</span>
                 <span className="trt-metric-val trt-counter-val tabular-nums">1st in India</span>
-                <span aria-hidden="true">·</span>
-                <span className="trt-metric-lbl">TAVI Aortic Valve &amp; MitraClip Pioneer</span>
               </div>
             </div>
 
-            <div className="trt-hero-triad-col">
-              <div className="trt-triad-canvas">
-                <div className="trt-triad-wing trt-triad-wing--top" aria-hidden="true">
-                  <div className="trt-triad-wing-media">
-                    <ResponsiveImage
-                      src="/images/illustrations/mitraclip-repair-diagram.webp"
-                      alt=""
-                      objectFit="contain"
-                      sizes="180px"
-                    />
-                  </div>
-                  <span>MitraClip TEER</span>
-                </div>
-
-                <div className="trt-triad-main">
-                  <div className="trt-triad-main-media">
-                    <ResponsiveImage
-                      src="/images/treatments/valve-replacement-tavi.webp"
-                      alt="Transcatheter Aortic Valve Implantation (TAVI) Device"
-                      priority
-                      objectFit="contain"
-                      sizes="(max-width: 900px) 90vw, 440px"
-                    />
-                  </div>
-                  <div className="trt-triad-readout">
-                    Transcatheter Aortic Valve Implantation (TAVI / TAVR)
-                  </div>
-                </div>
-
-                <div className="trt-triad-wing trt-triad-wing--bottom" aria-hidden="true">
-                  <div className="trt-triad-wing-media">
-                    <ResponsiveImage
-                      src="/images/illustrations/coronary-stent-ivl.webp"
-                      alt=""
-                      objectFit="contain"
-                      sizes="180px"
-                    />
-                  </div>
-                  <span>Coronary IVL &amp; PCI</span>
-                </div>
+            <div className="trt-triad-wing trt-triad-wing--right" aria-hidden="true">
+              <div className="trt-triad-wing-media">
+                <ResponsiveImage
+                  src="/images/illustrations/coronary-stent-ivl.webp"
+                  alt=""
+                  objectFit="cover"
+                  sizes="280px"
+                />
               </div>
+              <span>Coronary IVL &amp; PCI</span>
             </div>
+          </div>
+
+          <div className="trt-quick-index" role="navigation" aria-label="Procedure quick index">
+            {HERO_INDEX_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`trt-index-item ${procedureCycle.activeIndex === item.treatmentIndex ? 'is-active' : ''}`}
+                onClick={() => {
+                  procedureCycle.selectIndex(item.treatmentIndex);
+                  document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                <span className="tabular-nums">{item.index}</span>
+                <span>{item.label}</span>
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── 2. FULL PROCEDURE DIRECTORY ── */}
+      {/* ── 2. FULL PROCEDURE DIRECTORY (NON-SPLIT, FULL-WIDTH VISUAL + PROTOCOL BAR) ── */}
       <section className="section trt-directory-stage" id="directory" aria-label="Full Procedure Directory">
-        <SectionBackground variant="cardiac-particles" theme="light" focalX={0.68} focalY={0.5} density={0.9} />
+        <SectionBackground variant="cardiac-chamber" theme="light" focalX={0.5} focalY={0.48} />
 
         <div className="container trt-z1">
-          <div className="stage-header-row dir-section-header">
+          <div className="trt-stage-header dir-section-header">
             <div>
               <div className="section-kicker">Full Procedure Directory</div>
               <SplitHeading as="h2" className="section-heading" text="Clinical Catheter Protocols" />
@@ -440,60 +444,60 @@ export default function Treatments() {
             </p>
           </div>
 
-          <div className="dir-showcase-grid">
-            <div className="dir-showcase-rail" role="tablist" aria-label="Procedures list">
-              {TREATMENTS.map((proc, idx) => {
-                const isActive = procedureCycle.activeIndex === idx;
-                return (
-                  <button
-                    key={proc.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={`dir-rail-item ${isActive ? 'is-active' : ''}`}
-                    onClick={() => procedureCycle.selectIndex(idx)}
-                  >
-                    <div className="dir-rail-top">
-                      <span className="dir-rail-num tabular-nums">0{idx + 1}</span>
-                      <span className="dir-rail-title">{proc.name}</span>
-                      {proc.pioneer && <span className="dir-rail-badge">{proc.pioneerLabel}</span>}
-                    </div>
-                    <span className="dir-rail-cat">{proc.category}</span>
-                    {isActive && (
-                      <div className="cycle-progress-track" style={{ marginTop: '0.45rem' }}>
-                        <div
-                          key={`proc-prog-${procedureCycle.cycleKey}`}
-                          className="cycle-progress-bar"
-                          style={{ animationDuration: '6.2s' }}
-                        />
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="dir-showcase-display">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeProcedure.id}
-                  className="dir-display-panel"
-                  initial={{ opacity: 0, x: 16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          <div className="dir-horizontal-tabs" role="tablist" aria-label="Procedures list">
+            {TREATMENTS.map((proc, idx) => {
+              const isActive = procedureCycle.activeIndex === idx;
+              return (
+                <button
+                  key={proc.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`dir-h-tab ${isActive ? 'is-active' : ''}`}
+                  onClick={() => procedureCycle.selectIndex(idx)}
                 >
-                  <div className="dir-card-media">
-                    <ResponsiveImage
-                      src={activeProcedure.image}
-                      alt={activeProcedure.fullName}
-                      priority
-                      objectFit="contain"
-                      sizes="(max-width: 900px) 92vw, 560px"
-                    />
+                  <div className="dir-h-top">
+                    <span className="dir-rail-num tabular-nums">0{idx + 1}</span>
+                    {proc.pioneer && <span className="dir-rail-badge">1st</span>}
                   </div>
+                  <span className="dir-rail-title">{proc.name}</span>
+                  {isActive && (
+                    <div className="cycle-progress-track" style={{ marginTop: '0.45rem' }}>
+                      <div
+                        key={`proc-prog-${procedureCycle.cycleKey}`}
+                        className="cycle-progress-bar"
+                        style={{ animationDuration: '6.2s' }}
+                      />
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-                  <div className="dir-card-body">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeProcedure.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="dir-stage-plate">
+                <div className="dir-wide-visual">
+                  <ResponsiveImage
+                    src={activeProcedure.image}
+                    alt={activeProcedure.fullName}
+                    priority
+                    objectFit="cover"
+                    sizes="(max-width: 900px) 92vw, 900px"
+                  />
+                </div>
+              </div>
+
+              <div className="dir-protocol-bar">
+                <div className="dir-protocol-grid">
+                  <div>
                     <div className="dir-card-meta">
                       <span>{activeProcedure.category}</span>
                       {activeProcedure.pioneer && (
@@ -505,105 +509,109 @@ export default function Treatments() {
                     </div>
                     <h3>{activeProcedure.fullName}</h3>
                     <p className="dir-card-desc">{activeProcedure.description}</p>
+                  </div>
 
-                    <ul className="dir-card-bullets">
-                      {activeProcedure.details.slice(0, 3).map((pt) => (
-                        <li key={pt}>{pt}</li>
-                      ))}
-                    </ul>
+                  <ul className="dir-card-bullets">
+                    {activeProcedure.details.slice(0, 3).map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
 
-                    <div className="dir-card-actions">
-                      <AppointmentButton
-                        variant="primary"
-                        size="md"
-                        label={`Consult for ${activeProcedure.name.split(' ')[0]}`}
-                      />
-                      <div className="dir-nav-btns">
-                        <button
-                          type="button"
-                          onClick={procedureCycle.prev}
-                          aria-label="Previous procedure"
-                          className="round-nav-btn"
-                        >
-                          ←
-                        </button>
-                        <button
-                          type="button"
-                          onClick={procedureCycle.next}
-                          aria-label="Next procedure"
-                          className="round-nav-btn"
-                        >
-                          →
-                        </button>
-                      </div>
+                  <div className="dir-card-actions">
+                    <AppointmentButton
+                      variant="primary"
+                      size="md"
+                      label={`Consult for ${activeProcedure.name.split(' ')[0]}`}
+                    />
+                    <div className="dir-nav-btns">
+                      <button
+                        type="button"
+                        onClick={procedureCycle.prev}
+                        aria-label="Previous procedure"
+                        className="round-nav-btn"
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        onClick={procedureCycle.next}
+                        aria-label="Next procedure"
+                        className="round-nav-btn"
+                      >
+                        →
+                      </button>
                     </div>
                   </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 
-      {/* ── 3. VARIED EDITORIAL CLINICAL CATALOG ── */}
+      {/* ── 3. ALTERNATING NON-SPLIT CLINICAL CATALOG ── */}
       <section className="trt-catalog-stage" aria-label="All Treatment Details">
-        <div className="container trt-z1 trt-catalog-intro">
-          <div className="stage-header-row trt-catalog-header-row">
-            <div>
+        <div className="trt-catalog-intro-band">
+          <div className="container trt-z1">
+            <div className="trt-stage-center trt-catalog-header-row">
               <div className="section-kicker">Clinical Catalog</div>
               <SplitHeading
                 as="h2"
                 className="section-heading"
                 text="Detailed Indications & Device Anatomy"
               />
+              <p className="section-lead">
+                Guided by intravascular imaging, FFR physiology, and multidisciplinary Heart Team planning.
+              </p>
             </div>
-            <p className="section-lead">
-              Guided by intravascular imaging, FFR physiology, and multidisciplinary Heart Team planning.
-            </p>
           </div>
         </div>
 
-        {/* Band A: TAVI Structural Flagship Panorama */}
-        <article id={taviProc.id} className="trt-panorama-band trt-panorama-band--light">
-          <div className="container trt-panorama-grid">
-            <div className="trt-panorama-visual">
-              <ResponsiveImage
-                src={taviProc.image}
-                alt={taviProc.fullName}
-                objectFit="contain"
-                sizes="(max-width: 900px) 92vw, 520px"
-              />
-            </div>
-            <div className="trt-panorama-copy">
-              <div className="trt-cat-meta">
-                <span className="tabular-nums">01</span>
-                <span> · </span>
-                <span>{taviProc.category}</span>
-                {taviProc.pioneer && (
-                  <>
-                    <span> · </span>
-                    <span className="trt-meta-gold">{taviProc.pioneerLabel}</span>
-                  </>
-                )}
+        {/* Band A: TAVI Centered Flagship Stack */}
+        <article id={taviProc.id} className="trt-band-shell trt-band-shell--ice">
+          <div className="container trt-z1">
+            <div className="trt-stacked-feature">
+              <div className="trt-stacked-visual">
+                <ResponsiveImage
+                  src={taviProc.image}
+                  alt={taviProc.fullName}
+                  objectFit="cover"
+                  sizes="(max-width: 900px) 92vw, 940px"
+                />
               </div>
-              <h3>{taviProc.name}</h3>
-              <div className="trt-cat-sub">{taviProc.fullName}</div>
-              <p>{taviProc.description}</p>
-              <ul className="trt-cat-points">
-                {taviProc.details.slice(0, 3).map((pt) => (
-                  <li key={pt}>{pt}</li>
-                ))}
-              </ul>
-              <div className="trt-cat-action">
-                <AppointmentButton variant="primary" size="md" label="Evaluate TAVI Candidacy" />
+              <div className="trt-stacked-copy">
+                <div className="trt-cat-meta">
+                  <span className="tabular-nums">01</span>
+                  <span> · </span>
+                  <span>{taviProc.category}</span>
+                  {taviProc.pioneer && (
+                    <>
+                      <span> · </span>
+                      <span className="trt-meta-gold">{taviProc.pioneerLabel}</span>
+                    </>
+                  )}
+                </div>
+                <h3>{taviProc.name}</h3>
+                <div className="trt-cat-sub">{taviProc.fullName}</div>
+                <div className="trt-stacked-foot">
+                  <div>
+                    <p style={{ marginBottom: '0.85rem' }}>{taviProc.description}</p>
+                    <AppointmentButton variant="primary" size="md" label="Evaluate TAVI Candidacy" />
+                  </div>
+                  <ul className="trt-cat-points">
+                    {taviProc.details.slice(0, 3).map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        {/* Band B: Asymmetric 2-Up Editorial Spread — MitraClip & Complex PCI */}
-        <div className="trt-duo-band trt-duo-band--white">
-          <div className="container">
+        {/* Band B: Asymmetric Large-Left / Compact-Right Duo — MitraClip & Complex PCI */}
+        <div className="trt-band-shell trt-band-shell--white">
+          <div className="container trt-z1">
             <div className="trt-duo-spread">
               {[mitraProc, pciProc].map((trt, i) => (
                 <article id={trt.id} key={trt.id} className="trt-duo-col">
@@ -611,8 +619,8 @@ export default function Treatments() {
                     <ResponsiveImage
                       src={trt.image}
                       alt={trt.fullName}
-                      objectFit="contain"
-                      sizes="(max-width: 900px) 92vw, 540px"
+                      objectFit="cover"
+                      sizes="(max-width: 900px) 92vw, 640px"
                     />
                   </div>
                   <div className="trt-duo-copy">
@@ -635,7 +643,7 @@ export default function Treatments() {
                         <li key={pt}>{pt}</li>
                       ))}
                     </ul>
-                    <div className="trt-cat-action">
+                    <div>
                       <AppointmentButton variant="secondary" size="md" label="Evaluate Candidacy" />
                     </div>
                   </div>
@@ -645,63 +653,67 @@ export default function Treatments() {
           </div>
         </div>
 
-        {/* Band C: High-Contrast Sapphire Feature with Atmospheric Backdrop — 24/7 Acute MI */}
-        <article id={acuteProc.id} className="trt-panorama-band trt-panorama-band--sapphire">
+        {/* Band C: High-Contrast Sapphire Centered Stack — 24/7 Acute MI */}
+        <article id={acuteProc.id} className="trt-band-shell trt-band-shell--sapphire">
           <SectionBackground
             variant="cine-reel"
             theme="dark"
             backdropImage="/images/doctor/dr-praveen-cath-lab.webp"
-            focalX={0.75}
-            focalY={0.5}
+            focalX={0.5}
+            focalY={0.45}
           />
-          <div className="container trt-z1 trt-panorama-grid trt-panorama-grid--flipped">
-            <div className="trt-panorama-copy">
-              <div className="trt-cat-meta trt-cat-meta--light">
-                <span className="tabular-nums">04</span>
-                <span> · </span>
-                <span>{acuteProc.category}</span>
-                {acuteProc.pioneer && (
-                  <>
-                    <span> · </span>
-                    <span className="trt-meta-gold-light">{acuteProc.pioneerLabel}</span>
-                  </>
-                )}
+          <div className="container trt-z1">
+            <div className="trt-stacked-feature trt-stacked-feature--dark">
+              <div className="trt-stacked-visual">
+                <ResponsiveImage
+                  src={acuteProc.image}
+                  alt={acuteProc.fullName}
+                  objectFit="cover"
+                  sizes="(max-width: 900px) 92vw, 940px"
+                />
               </div>
-              <h3>{acuteProc.name}</h3>
-              <div className="trt-cat-sub trt-cat-sub--light">{acuteProc.fullName}</div>
-              <p>{acuteProc.description}</p>
-              <ul className="trt-cat-points trt-cat-points--light">
-                {acuteProc.details.slice(0, 3).map((pt) => (
-                  <li key={pt}>{pt}</li>
-                ))}
-              </ul>
-              <div className="trt-cat-action">
-                <AppointmentButton variant="white" size="md" label="24/7 Heart Emergency Protocol" />
+              <div className="trt-stacked-copy">
+                <div className="trt-cat-meta trt-cat-meta--light">
+                  <span className="tabular-nums">04</span>
+                  <span> · </span>
+                  <span>{acuteProc.category}</span>
+                  {acuteProc.pioneer && (
+                    <>
+                      <span> · </span>
+                      <span className="trt-meta-gold-light">{acuteProc.pioneerLabel}</span>
+                    </>
+                  )}
+                </div>
+                <h3>{acuteProc.name}</h3>
+                <div className="trt-cat-sub trt-cat-sub--light">{acuteProc.fullName}</div>
+                <div className="trt-stacked-foot">
+                  <div>
+                    <p style={{ marginBottom: '0.85rem' }}>{acuteProc.description}</p>
+                    <AppointmentButton variant="white" size="md" label="24/7 Heart Emergency Protocol" />
+                  </div>
+                  <ul className="trt-cat-points trt-cat-points--light">
+                    {acuteProc.details.slice(0, 3).map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            </div>
-            <div className="trt-panorama-visual trt-panorama-visual--dark">
-              <ResponsiveImage
-                src={acuteProc.image}
-                alt={acuteProc.fullName}
-                objectFit="contain"
-                sizes="(max-width: 900px) 92vw, 520px"
-              />
             </div>
           </div>
         </article>
 
-        {/* Band D: Warm Stone 2-Up Editorial Spread */}
-        <div className="trt-duo-band trt-duo-band--stone">
-          <div className="container">
-            <div className="trt-duo-spread">
+        {/* Band D: Reversed Asymmetric Compact-Left / Large-Right Duo — BMV & Vascular */}
+        <div className="trt-band-shell trt-band-shell--stone">
+          <div className="container trt-z1">
+            <div className="trt-duo-spread is-reversed">
               {[bmvProc, peripheralProc].map((trt, i) => (
                 <article id={trt.id} key={trt.id} className="trt-duo-col">
                   <div className="trt-duo-visual">
                     <ResponsiveImage
                       src={trt.image}
                       alt={trt.fullName}
-                      objectFit="contain"
-                      sizes="(max-width: 900px) 92vw, 540px"
+                      objectFit="cover"
+                      sizes="(max-width: 900px) 92vw, 640px"
                     />
                   </div>
                   <div className="trt-duo-copy">
@@ -718,7 +730,7 @@ export default function Treatments() {
                         <li key={pt}>{pt}</li>
                       ))}
                     </ul>
-                    <div className="trt-cat-action">
+                    <div>
                       <AppointmentButton variant="secondary" size="md" label="Evaluate Candidacy" />
                     </div>
                   </div>
@@ -728,45 +740,49 @@ export default function Treatments() {
           </div>
         </div>
 
-        {/* Band E: Final Leadless Pacing Showcase */}
-        <article id={leadlessProc.id} className="trt-panorama-band trt-panorama-band--ice">
-          <div className="container trt-panorama-grid">
-            <div className="trt-panorama-visual">
-              <ResponsiveImage
-                src={leadlessProc.image}
-                alt={leadlessProc.fullName}
-                objectFit="contain"
-                sizes="(max-width: 900px) 92vw, 520px"
-              />
-            </div>
-            <div className="trt-panorama-copy">
-              <div className="trt-cat-meta">
-                <span className="tabular-nums">07</span>
-                <span> · </span>
-                <span>{leadlessProc.category}</span>
+        {/* Band E: Centered Leadless Pacing Feature */}
+        <article id={leadlessProc.id} className="trt-band-shell trt-band-shell--ice">
+          <div className="container trt-z1">
+            <div className="trt-stacked-feature">
+              <div className="trt-stacked-visual">
+                <ResponsiveImage
+                  src={leadlessProc.image}
+                  alt={leadlessProc.fullName}
+                  objectFit="cover"
+                  sizes="(max-width: 900px) 92vw, 940px"
+                />
               </div>
-              <h3>{leadlessProc.name}</h3>
-              <div className="trt-cat-sub">{leadlessProc.fullName}</div>
-              <p>{leadlessProc.description}</p>
-              <ul className="trt-cat-points">
-                {leadlessProc.details.slice(0, 3).map((pt) => (
-                  <li key={pt}>{pt}</li>
-                ))}
-              </ul>
-              <div className="trt-cat-action">
-                <AppointmentButton variant="primary" size="md" label="Consult for Leadless Pacing" />
+              <div className="trt-stacked-copy">
+                <div className="trt-cat-meta">
+                  <span className="tabular-nums">07</span>
+                  <span> · </span>
+                  <span>{leadlessProc.category}</span>
+                </div>
+                <h3>{leadlessProc.name}</h3>
+                <div className="trt-cat-sub">{leadlessProc.fullName}</div>
+                <div className="trt-stacked-foot">
+                  <div>
+                    <p style={{ marginBottom: '0.85rem' }}>{leadlessProc.description}</p>
+                    <AppointmentButton variant="primary" size="md" label="Consult for Leadless Pacing" />
+                  </div>
+                  <ul className="trt-cat-points">
+                    {leadlessProc.details.slice(0, 3).map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
         </article>
       </section>
 
-      {/* ── 4. SURGERY VS CATHETER COMPARISON (ORBITAL VALVE HARMONICS) ── */}
+      {/* ── 4. SURGERY VS CATHETER COMPARISON ── */}
       <section className="section trt-compare-stage" aria-label="Catheter vs Open Surgery">
-        <SectionBackground variant="valve-harmonics" theme="light" focalX={0.5} focalY={0.55} density={0.8} />
+        <SectionBackground variant="valve-harmonics" theme="light" focalX={0.5} focalY={0.52} />
 
         <div className="container trt-z1">
-          <div className="trt-catalog-header trt-comp-stage-header">
+          <div className="trt-stage-header trt-comp-stage-header">
             <div>
               <div className="section-kicker">Clinical Comparison</div>
               <SplitHeading
@@ -877,7 +893,7 @@ export default function Treatments() {
         </div>
       </section>
 
-      {/* ── 5. APPOINTMENT BANNER WITH SCRUBBED ECG ── */}
+      {/* ── 5. APPOINTMENT BANNER ── */}
       <section className="trt-appointment-banner" aria-label="Book Procedure Consultation">
         <HeartAnimation variant="ecg" />
         <div className="container trt-z1">

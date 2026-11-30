@@ -1,51 +1,50 @@
-/* Home.css – Asymmetric Split-Axis Hero, Rich Sapphire Contrast Stages, & Architectural Motion Surfaces */
+/* Home.css – Non-Split Tall Editorial Showcase, Asymmetric Image Compositions & Balanced Vertical Proportions */
 
 .home-z1 {
   position: relative;
   z-index: 2;
 }
 
+.stage-header-center {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.stage-header-center .section-kicker {
+  justify-content: center;
+}
+
+.stage-header-center .section-lead {
+  margin: 0 auto;
+}
+
 .stage-header-row {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 2rem;
-  margin-bottom: 1.75rem;
+  gap: 1.5rem;
+  margin-bottom: clamp(1.5rem, 2.8vw, 2.25rem);
   flex-wrap: wrap;
 }
 
-/* ── 1. ASYMMETRIC SPLIT-AXIS PANORAMA HERO ── */
+/* ── 1. VERTICAL EDITORIAL PORTRAIT & APERTURE HERO ── */
 .home-hero-stage {
   position: relative;
-  background: linear-gradient(155deg, #ffffff 0%, #f1f8fe 55%, #e2effa 100%);
-  padding: clamp(32px, 4.5vw, 58px) 0 clamp(40px, 5vw, 66px);
+  background: linear-gradient(168deg, #ffffff 0%, #f1f8fe 55%, #e2effa 100%);
+  padding: clamp(38px, 5vw, 68px) 0 clamp(56px, 6.5vw, 88px);
   overflow: clip;
   border-bottom: 1px solid var(--border-hairline);
 }
 
-.hero-sapphire-wedge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 44%;
-  background: linear-gradient(148deg, #094d7a 0%, #0b6b78 100%);
-  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0% 100%);
-  z-index: 0;
-}
-
-.hero-split-grid {
-  display: grid;
-  grid-template-columns: 1.06fr 0.94fr;
-  gap: clamp(2rem, 4.5vw, 4rem);
-  align-items: center;
-}
-
-.hero-editorial-col {
+.hero-masthead-center {
+  text-align: center;
+  max-width: 860px;
+  margin: 0 auto clamp(2rem, 3.6vw, 2.85rem);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.9rem;
 }
 
 .hero-editorial-kicker {
@@ -68,68 +67,37 @@
 }
 
 .hero-editorial-title {
-  font-size: clamp(2.3rem, 4.3vw, 3.65rem);
+  font-size: clamp(2.35rem, 4.6vw, 3.9rem);
   line-height: 1.04;
   letter-spacing: -0.028em;
   color: var(--ink-primary);
-  max-width: 14ch;
+  max-width: 17ch;
 }
 
 .hero-editorial-lead {
-  font-size: clamp(0.98rem, 1.35vw, 1.08rem);
+  font-size: clamp(0.98rem, 1.3vw, 1.1rem);
   color: var(--ink-body);
-  line-height: 1.6;
-  max-width: 50ch;
+  line-height: 1.58;
+  max-width: 58ch;
 }
 
 .hero-editorial-actions {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  justify-content: center;
+  gap: 0.9rem;
   flex-wrap: wrap;
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
 }
 
-.hero-editorial-ledger {
-  width: 100%;
+/* Asymmetric Hero Visual Exhibition (Tall Full-Height Portrait + Companion Stage, Non-Split) */
+.hero-gallery-exhibition {
+  max-width: 1080px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.15rem;
-  padding-top: 1.25rem;
-  margin-top: 0.5rem;
-  border-top: 1px solid var(--border-strong);
-}
-
-.hero-ledger-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.18rem;
-}
-
-.hero-ledger-val {
-  font-family: var(--font-heading);
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
-  font-weight: 700;
-  color: var(--accent-blue);
-  line-height: 1.15;
-}
-
-.hero-ledger-lbl {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-/* Right Visual Stack */
-.hero-visual-col {
-  position: relative;
-}
-
-.hero-visual-stack {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: clamp(1.1rem, 2.5vw, 2rem);
+  align-items: end;
 }
 
 .hero-main-frame {
@@ -137,12 +105,12 @@
   border-radius: 24px;
   overflow: hidden;
   background: #082942;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 24px 56px rgba(5, 34, 58, 0.28);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 26px 58px rgba(5, 34, 58, 0.22);
 }
 
 .hero-main-frame-inner {
-  height: clamp(320px, 44vh, 430px);
+  height: clamp(390px, 52vh, 520px);
   width: 100%;
 }
 
@@ -150,65 +118,68 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 1.1rem;
+  padding: 0.85rem 1.2rem;
   background: #ffffff;
   border-top: 1px solid var(--border-hairline);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--ink-primary);
 }
 
 .hero-frame-idx {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--accent-teal);
 }
 
-.hero-companion-inset {
-  position: absolute;
-  left: -34px;
-  bottom: 72px;
-  width: 158px;
-  border-radius: 16px;
+.hero-companion-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.hero-companion-card {
+  position: relative;
+  border-radius: 20px;
   overflow: hidden;
-  background: #ffffff;
+  background: #082942;
   border: 2px solid #ffffff;
-  box-shadow: 0 16px 36px rgba(9, 34, 58, 0.22);
-  z-index: 3;
+  box-shadow: var(--shadow-lift);
 }
 
 .hero-companion-img {
-  height: 92px;
+  height: clamp(260px, 34vh, 340px);
+  width: 100%;
 }
 
 .hero-companion-tag {
   display: block;
-  padding: 0.42rem 0.6rem;
+  padding: 0.65rem 0.9rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--accent-blue);
   background: #ffffff;
-  text-align: center;
+  border-top: 1px solid var(--border-hairline);
 }
 
 .hero-slide-switcher {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .hero-slide-tab {
   display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.6rem 0.75rem;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  font-size: 0.78rem;
-  font-weight: 600;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.76rem;
+  font-weight: 700;
   color: var(--ink-body);
   text-align: left;
   transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
@@ -216,29 +187,103 @@
 
 .hero-slide-tab span:first-child {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--accent-blue);
 }
 
 .hero-slide-tab.is-active {
   background: #ffffff;
   color: var(--ink-primary);
-  border-color: var(--accent-gold);
+  border-color: var(--accent-blue);
   box-shadow: var(--shadow-card);
   transform: translateY(-2px);
 }
 
-/* ── 2. INTERACTIVE ANATOMY STAGE (RICH SAPPHIRE-TEAL CONTRAST) ── */
+.hero-editorial-ledger {
+  max-width: 1080px;
+  margin: clamp(1.75rem, 3vw, 2.4rem) auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+.hero-ledger-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.18rem;
+}
+
+.hero-ledger-val {
+  font-family: var(--font-heading);
+  font-size: clamp(1.45rem, 2.3vw, 2rem);
+  font-weight: 700;
+  color: var(--accent-blue);
+  line-height: 1.15;
+}
+
+.hero-ledger-lbl {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+/* ── 2. INTERACTIVE CARDIAC ATLAS STAGE (SAPPHIRE CONTRAST) ── */
 .home-anatomy-stage {
   background: var(--stage-gradient);
   color: #ffffff;
 }
 
-.anatomy-stage-grid {
+.anatomy-zone-rail {
+  max-width: 1060px;
+  margin: 0 auto 1.75rem;
   display: grid;
-  grid-template-columns: 0.94fr 1.06fr;
-  gap: clamp(1.75rem, 3.5vw, 3rem);
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+}
+
+.anat-rail-tab {
+  text-align: left;
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.92);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.anat-rail-tab.is-active {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: var(--accent-gold-light);
+  color: #ffffff;
+}
+
+.anat-rail-label {
+  display: flex;
   align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.anat-rail-label span:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent-gold-light);
+}
+
+/* Balanced Asymmetric Visual-to-Visual Duo (No image-left text-right split!) */
+.anatomy-visual-duo {
+  max-width: 1060px;
+  margin: 0 auto 1.75rem;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  align-items: stretch;
 }
 
 .anatomy-diagram-stage {
@@ -250,7 +295,7 @@
 
 .anatomy-circle-backdrop {
   position: absolute;
-  width: 92%;
+  width: 94%;
   aspect-ratio: 1 / 1;
   border-radius: 9999px;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 70%, transparent 100%);
@@ -259,11 +304,10 @@
 .anatomy-image-holder {
   position: relative;
   width: 100%;
-  max-width: 470px;
   aspect-ratio: 1 / 1;
-  border-radius: 28px;
+  border-radius: 26px;
   background: #ffffff;
-  padding: 1.5rem;
+  overflow: hidden;
   box-shadow: 0 22px 54px rgba(4, 32, 54, 0.28);
 }
 
@@ -307,10 +351,57 @@
   to { transform: scale(1.45); opacity: 0; }
 }
 
-.anatomy-dynamic-inner {
+.anat-matched-frame {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #041d32;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 22px 54px rgba(4, 32, 54, 0.28);
   display: flex;
   flex-direction: column;
-  gap: 1.05rem;
+}
+
+.anat-matched-visual {
+  flex: 1;
+  min-height: clamp(320px, 42vh, 420px);
+  width: 100%;
+}
+
+.anat-matched-caption {
+  padding: 0.85rem 1.25rem;
+  background: rgba(5, 34, 58, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent-gold-light);
+}
+
+.anatomy-dossier-bar {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 1.45rem 1.75rem;
+  border-radius: 22px;
+  background: rgba(5, 34, 58, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.anatomy-dossier-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.anat-dossier-copy {
+  flex: 1;
+  min-width: 260px;
 }
 
 .anat-zone-kicker {
@@ -318,7 +409,7 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.88);
   margin-bottom: 0.35rem;
   flex-wrap: wrap;
@@ -326,111 +417,23 @@
 
 .anat-milestone-gold {
   color: var(--accent-gold-light);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .anat-proc-title {
-  font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
   color: #ffffff;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.3rem;
 }
 
 .anat-proc-summary {
-  font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.92);
-  line-height: 1.55;
-  max-width: 48ch;
+  font-size: 0.94rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.54;
+  max-width: 60ch;
 }
 
-.anat-visual-pair {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 148px;
-  gap: 0.9rem;
-  align-items: stretch;
-}
-
-.anat-matched-visual {
-  height: clamp(240px, 32vh, 315px);
-  border-radius: var(--radius-lg);
-  background: #ffffff;
-  padding: 1rem;
-  box-shadow: 0 16px 38px rgba(4, 32, 54, 0.26);
-}
-
-.anat-inset-lab {
-  position: relative;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 12px 26px rgba(4, 32, 54, 0.22);
-}
-
-.anat-inset-lab span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0.45rem 0.55rem;
-  background: rgba(5, 34, 58, 0.86);
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-align: center;
-}
-
-.anat-action-row {
-  display: flex;
-  align-items: center;
-  gap: 1.15rem;
-  flex-wrap: wrap;
-}
-
-.anat-device-note {
-  font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.86);
-}
-
-.anatomy-zone-rail {
-  margin-top: 2rem;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.85rem;
-}
-
-.anat-rail-tab {
-  text-align: left;
-  padding: 0.75rem 0.9rem;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: rgba(255, 255, 255, 0.92);
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-
-.anat-rail-tab.is-active {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: var(--accent-gold-light);
-  color: #ffffff;
-}
-
-.anat-rail-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-}
-
-.anat-rail-label span:first-child {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--accent-gold-light);
-}
-
-/* ── 3. DEVICES MULTI-IMAGE GALLERY (MINT-AZURE BAND + 3-FRAME SPATIAL TRIPTYCH) ── */
+/* ── 3. DEVICES GALLERY — ASYMMETRIC ALTERNATING LARGE / COMPACT STAGE ── */
 .home-devices-stage {
   position: relative;
   background: var(--canvas-white);
@@ -483,41 +486,66 @@
   line-height: 1.3;
 }
 
-.dev-gallery-triptych {
+.dev-asymmetric-stage {
   display: grid;
-  grid-template-columns: 0.72fr 1.56fr 0.72fr;
-  gap: 1.25rem;
+  grid-template-columns: 1.48fr 0.82fr;
+  gap: 1.4rem;
   align-items: center;
+  margin-bottom: 1.45rem;
 }
 
-.dev-gallery-side {
+.dev-asymmetric-stage.is-reversed {
+  grid-template-columns: 0.82fr 1.48fr;
+}
+
+.dev-primary-stage {
+  border-radius: 24px;
+  background: #082942;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+
+.dev-primary-visual {
+  height: clamp(340px, 46vh, 450px);
+  width: 100%;
+}
+
+.dev-secondary-preview {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
   text-align: left;
-  padding: 0.85rem;
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid var(--border-hairline);
-  transition: transform 220ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease;
+  transition: transform 220ms var(--ease-out-expo), border-color 180ms ease;
 }
 
-.dev-gallery-side:hover {
-  background: #ffffff;
+.dev-secondary-preview:hover {
   border-color: var(--accent-blue);
   transform: translateY(-4px);
 }
 
-.dev-side-frame {
-  height: 195px;
-  border-radius: var(--radius-md);
-  background: #f8fbfe;
-  padding: 0.65rem;
+.dev-secondary-visual {
+  height: clamp(230px, 31vh, 310px);
+  width: 100%;
+}
+
+.dev-secondary-bar {
+  padding: 0.85rem 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: #ffffff;
+  border-top: 1px solid var(--border-hairline);
 }
 
 .dev-side-caption {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--accent-blue);
 }
@@ -527,53 +555,57 @@
   color: var(--ink-muted);
 }
 
-.dev-primary-stage {
-  border-radius: var(--radius-xl);
+.dev-spec-bar {
   background: #ffffff;
   border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-lift);
-  overflow: hidden;
-}
-
-.dev-primary-visual {
-  height: clamp(265px, 34vh, 340px);
-  background: linear-gradient(180deg, #f8fbfe 0%, #edf5fc 100%);
-  padding: 1rem;
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.dev-primary-info {
-  padding: 1.25rem 1.5rem;
-}
-
-.dev-info-meta {
+  border-radius: 20px;
+  padding: 1.35rem 1.65rem;
+  box-shadow: var(--shadow-card);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.35rem;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.dev-spec-copy {
+  flex: 1;
+  min-width: 260px;
 }
 
 .device-tag-mono {
+  display: inline-block;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   font-weight: 700;
   color: var(--accent-teal);
+  margin-bottom: 0.25rem;
+}
+
+.dev-spec-copy h3 {
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  margin-bottom: 0.25rem;
+}
+
+.dev-spec-copy p {
+  font-size: 0.94rem;
+  color: var(--ink-body);
+  max-width: 62ch;
 }
 
 .device-arrow-pair {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
 
 .round-nav-btn {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 9999px;
   background: #ffffff;
   border: 1px solid var(--border-strong);
   color: var(--ink-primary);
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -587,17 +619,7 @@
   transform: scale(1.08);
 }
 
-.dev-primary-info h3 {
-  font-size: 1.38rem;
-  margin-bottom: 0.3rem;
-}
-
-.dev-primary-info p {
-  font-size: 0.92rem;
-  color: var(--ink-body);
-}
-
-/* ── 4. LEGACY 4-PHOTO EDITORIAL COLLAGE (WARM CLINICAL STONE) ── */
+/* ── 4. LEGACY 4-PHOTO ALTERNATING ASYMMETRIC MOSAIC (WARM STONE) ── */
 .home-legacy-stage {
   background: var(--stage-warm-stone);
   border-bottom: 1px solid var(--border-hairline);
@@ -606,17 +628,17 @@
 .legacy-mosaic-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: 220px 210px;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  grid-template-rows: clamp(270px, 34vh, 360px) clamp(260px, 32vh, 340px);
+  gap: 1.15rem;
+  margin-bottom: 1.6rem;
 }
 
 .collage-tile {
   position: relative;
-  border-radius: var(--radius-lg);
+  border-radius: 22px;
   overflow: hidden;
   border: 1.5px solid var(--border-hairline);
-  background: #ffffff;
+  background: #082942;
   box-shadow: var(--shadow-card);
   text-align: left;
   transition: border-color 200ms ease, box-shadow 200ms ease, transform 240ms var(--ease-out-expo);
@@ -625,27 +647,29 @@
 .collage-tile.is-active {
   border-color: var(--accent-blue);
   box-shadow: var(--shadow-lift);
-  transform: scale(1.015);
+  transform: scale(1.012);
   z-index: 2;
 }
 
+/* Row 1: Large Left (7 cols) + Smaller Right (5 cols) */
 .slot-hero {
-  grid-column: 1 / span 6;
-  grid-row: 1 / span 2;
-}
-
-.slot-wide {
-  grid-column: 7 / span 6;
+  grid-column: 1 / span 7;
   grid-row: 1 / span 1;
 }
 
+.slot-wide {
+  grid-column: 8 / span 5;
+  grid-row: 1 / span 1;
+}
+
+/* Row 2: Reversed Sizing — Smaller Left (5 cols) + Large Right (7 cols) */
 .slot-tall {
-  grid-column: 7 / span 3;
+  grid-column: 1 / span 5;
   grid-row: 2 / span 1;
 }
 
 .slot-inset {
-  grid-column: 10 / span 3;
+  grid-column: 6 / span 7;
   grid-row: 2 / span 1;
 }
 
@@ -659,15 +683,15 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 2rem 1rem 0.75rem;
-  background: linear-gradient(180deg, transparent 0%, rgba(9, 34, 58, 0.9) 100%);
+  padding: 2.5rem 1.25rem 0.95rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(9, 34, 58, 0.92) 100%);
   color: #ffffff;
 }
 
 .collage-year {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--accent-gold-light);
 }
@@ -675,21 +699,21 @@
 .collage-title {
   display: block;
   font-family: var(--font-heading);
-  font-size: 1.02rem;
+  font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.25;
 }
 
 .legacy-editorial-rail {
-  padding: 1.15rem 1.35rem;
-  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  border-radius: 18px;
   background: #ffffff;
   border: 1px solid var(--border-strong);
 }
 
 .legacy-rail-content {
   display: grid;
-  grid-template-columns: 1.1fr 1.2fr auto;
+  grid-template-columns: 1fr 1.25fr auto;
   gap: 1.25rem;
   align-items: center;
 }
@@ -703,11 +727,11 @@
 }
 
 .legacy-rail-left h3 {
-  font-size: 1.2rem;
+  font-size: 1.22rem;
 }
 
 .legacy-rail-desc {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   color: var(--ink-body);
 }
 
@@ -717,36 +741,30 @@
   color: var(--ink-muted);
 }
 
-/* ── 5. CLINICAL CINEMA — DEEP SAPPHIRE-NAVY THEATER + STAGGERED FILMSTRIP ── */
+/* ── 5. CLINICAL CINEMA — TALL 16:9 STAGE + ASYMMETRIC ALTERNATING FILMSTRIP ── */
 .home-cinema-stage {
   background: var(--stage-cinema-gradient);
   color: #ffffff;
 }
 
 .cinema-widescreen-player {
-  border-radius: var(--radius-xl);
-  background: rgba(5, 34, 58, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  padding: clamp(1rem, 2.2vw, 1.5rem);
+  max-width: 960px;
+  margin: 0 auto 1.65rem;
+  border-radius: 24px;
+  background: rgba(5, 34, 58, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  overflow: hidden;
   backdrop-filter: blur(8px);
-  margin-bottom: 1.25rem;
-}
-
-.cinema-theater-grid {
-  display: grid;
-  grid-template-columns: 1.32fr 0.88fr;
-  gap: clamp(1.25rem, 3vw, 2.25rem);
-  align-items: center;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.38);
 }
 
 .cinema-thumb-hero {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  width: 100%;
   cursor: pointer;
   background: #04182a;
+  overflow: hidden;
 }
 
 .cinema-thumb-hero:hover img {
@@ -758,8 +776,8 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 66px;
-  height: 66px;
+  width: 72px;
+  height: 72px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.96);
   color: var(--accent-blue);
@@ -776,35 +794,46 @@
   transform: translate(-50%, -50%) scale(1.1);
 }
 
-.cinema-theater-meta {
+.cinema-theater-bar {
+  padding: 1.25rem 1.6rem;
   display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.cinema-theater-meta {
+  flex: 1;
+  min-width: 260px;
 }
 
 .cinema-cat-text {
+  display: block;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--accent-gold-light);
+  margin-bottom: 0.2rem;
 }
 
 .cinema-theater-meta h3 {
-  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
   color: #ffffff;
+  margin-bottom: 0.25rem;
 }
 
 .cinema-theater-meta p {
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   color: rgba(255, 255, 255, 0.88);
-  line-height: 1.55;
+  line-height: 1.52;
+  max-width: 58ch;
 }
 
 .cinema-links-group {
   display: flex;
-  gap: 0.65rem;
+  gap: 0.7rem;
   flex-wrap: wrap;
-  margin-top: 0.35rem;
 }
 
 .cinema-outline-light {
@@ -814,22 +843,23 @@
 }
 
 .cinema-outline-light:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.18);
   border-color: #ffffff;
 }
 
 .cinema-filmstrip-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.9rem;
+  grid-template-columns: 1.32fr 0.92fr 1.22fr 0.92fr;
+  gap: 0.95rem;
+  align-items: stretch;
 }
 
 .cinema-filmstrip-item {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 0.65rem;
-  border-radius: var(--radius-md);
+  gap: 0.65rem;
+  padding: 0.7rem;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.16);
   text-align: left;
@@ -838,7 +868,7 @@
 
 .cinema-filmstrip-item.is-active,
 .cinema-filmstrip-item:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.2);
   border-color: var(--accent-gold-light);
   transform: translateY(-3px);
 }
@@ -846,15 +876,16 @@
 .cinema-fs-thumb {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   overflow: hidden;
+  background: #04182a;
 }
 
 .cinema-fs-dur {
   position: absolute;
   bottom: 0.3rem;
   right: 0.35rem;
-  background: rgba(4, 24, 42, 0.86);
+  background: rgba(4, 24, 42, 0.88);
   color: #ffffff;
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -877,117 +908,87 @@
   font-size: 0.84rem;
   font-weight: 600;
   color: #ffffff;
-  line-height: 1.32;
+  line-height: 1.34;
 }
 
-/* ── 6. CONSULTATION RIBBON ── */
+/* ── 6. CONSULTATION CLOSING STAGE ── */
 .home-consult-ribbon {
   position: relative;
   background: linear-gradient(135deg, #0b6b78 0%, #094d7a 100%);
-  padding: clamp(38px, 4.5vw, 58px) 0;
+  padding: clamp(64px, 7.5vw, 102px) 0;
   color: #ffffff;
   overflow: clip;
 }
 
-.consult-ribbon-flex {
+.consult-ribbon-center {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
+  gap: 1.1rem;
 }
 
-.consult-ribbon-copy h2 {
+.consult-ribbon-center h2 {
   color: #ffffff;
-  font-size: clamp(1.45rem, 2.5vw, 2rem);
-  margin-bottom: 0.35rem;
+  font-size: clamp(1.85rem, 3.4vw, 2.75rem);
 }
 
-.consult-ribbon-copy p {
-  font-size: 0.92rem;
-  color: rgba(255, 255, 255, 0.9);
+.consult-ribbon-center p {
+  font-size: 0.98rem;
+  color: rgba(255, 255, 255, 0.92);
 }
 
-.consult-ribbon-copy a {
+.consult-ribbon-center a {
   text-decoration: underline;
   font-weight: 600;
 }
 
 .consult-ribbon-actions {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.85rem;
   flex-wrap: wrap;
+  justify-content: center;
 }
 
-/* ── RESPONSIVE BREAKPOINTS ── */
+/* ── UNIFIED RESPONSIVE ADAPTATION ── */
 @media (max-width: 1024px) {
-  .hero-sapphire-wedge {
-    display: none;
-  }
-  .hero-split-grid,
-  .anatomy-stage-grid,
-  .cinema-theater-grid,
+  .hero-gallery-exhibition,
+  .anatomy-visual-duo,
+  .dev-asymmetric-stage,
+  .dev-asymmetric-stage.is-reversed,
   .legacy-rail-content {
     grid-template-columns: 1fr;
-  }
-  .hero-companion-inset {
-    left: 12px;
-    bottom: 64px;
   }
   .dev-horizontal-tabs {
     grid-template-columns: repeat(3, 1fr);
   }
-  .dev-gallery-triptych {
-    grid-template-columns: 1fr;
-  }
-  .dev-gallery-side {
-    flex-direction: row;
-    align-items: center;
-  }
-  .dev-side-frame {
-    width: 110px;
-    height: 82px;
-    flex-shrink: 0;
-  }
-  .legacy-mosaic-grid {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: 220px 220px 200px;
-  }
-  .slot-hero { grid-column: 1 / -1; grid-row: 1; }
-  .slot-wide { grid-column: 1 / -1; grid-row: 2; }
-  .slot-tall { grid-column: 1 / span 1; grid-row: 3; }
-  .slot-inset { grid-column: 2 / span 1; grid-row: 3; }
+  .anatomy-zone-rail,
   .cinema-filmstrip-row {
     grid-template-columns: repeat(2, 1fr);
   }
-  .anatomy-zone-rail {
+  .legacy-mosaic-grid {
     grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: 260px 260px;
   }
+  .slot-hero { grid-column: 1 / span 1; grid-row: 1; }
+  .slot-wide { grid-column: 2 / span 1; grid-row: 1; }
+  .slot-tall { grid-column: 1 / span 1; grid-row: 2; }
+  .slot-inset { grid-column: 2 / span 1; grid-row: 2; }
 }
 
 @media (max-width: 640px) {
-  .hero-companion-inset {
-    display: none;
-  }
-  .hero-editorial-ledger {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-  .hero-slide-switcher {
-    grid-template-columns: 1fr;
-  }
+  .hero-editorial-ledger,
+  .hero-slide-switcher,
   .anatomy-zone-rail,
   .dev-horizontal-tabs,
-  .cinema-filmstrip-row,
-  .anat-visual-pair {
+  .cinema-filmstrip-row {
     grid-template-columns: 1fr;
-  }
-  .anat-inset-lab {
-    height: 140px;
   }
   .legacy-mosaic-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: 220px 180px 180px 180px;
+    grid-template-rows: repeat(4, 240px);
   }
   .slot-hero, .slot-wide, .slot-tall, .slot-inset {
     grid-column: 1;

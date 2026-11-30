@@ -74,80 +74,77 @@ export default function Footer() {
           }
         );
 
-        // Individual progressive wave reveal across footer headings, copy, links, badges & legal bar
+        // Individual progressive wave reveal across footer headings, copy, links, badges & legal bar (scrubbed & reversible)
         const itemsTl = gsap.timeline({
           scrollTrigger: {
             trigger: el,
-            start: 'top 92%',
-            end: 'bottom 15%',
-            toggleActions: 'play reverse play reverse',
+            start: 'top 98%',
+            end: 'top 56%',
+            scrub: 0.55,
             invalidateOnRefresh: true,
-            onRefresh: (self) => {
-              if (self.isActive) itemsTl.progress(1);
-            },
           },
         });
 
         itemsTl
           .fromTo(
             '.footer-wordmark',
-            { x: -28, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.38, ease: 'power3.out' },
+            { x: -24, opacity: 0.2 },
+            { x: 0, opacity: 1, duration: 0.25, ease: 'power2.out' },
             0
           )
           .fromTo(
             '.footer-role-line',
-            { y: 14, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.34, ease: 'power2.out' },
+            { y: 12, opacity: 0.2 },
+            { y: 0, opacity: 1, duration: 0.25, ease: 'power2.out' },
             0.05
           )
           .fromTo(
             '.footer-bio-brief',
-            { y: 14, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
-            0.09
+            { y: 12, opacity: 0.2 },
+            { y: 0, opacity: 1, duration: 0.25, ease: 'power2.out' },
+            0.1
           )
           .fromTo(
             '.footer-fellowship-item',
-            { y: 12, scale: 0.9, opacity: 0 },
-            { y: 0, scale: 1, opacity: 1, duration: 0.28, stagger: 0.035, ease: 'back.out(1.5)' },
+            { y: 10, scale: 0.92, opacity: 0.2 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.22, stagger: 0.03, ease: 'power2.out' },
             0.14
           )
           .fromTo(
             '.footer-col-heading',
-            { y: 14, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.34, stagger: 0.06, ease: 'power2.out' },
+            { y: 12, opacity: 0.2 },
+            { y: 0, opacity: 1, duration: 0.24, stagger: 0.05, ease: 'power2.out' },
             0.08
           )
           .fromTo(
             '.footer-link-item',
-            { x: -14, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.28, stagger: 0.028, ease: 'power2.out' },
+            { x: -12, opacity: 0.2 },
+            { x: 0, opacity: 1, duration: 0.22, stagger: 0.024, ease: 'power2.out' },
             0.14
           )
           .fromTo(
             '.footer-contact-row',
-            { x: 18, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.32, stagger: 0.05, ease: 'power2.out' },
+            { x: 14, opacity: 0.2 },
+            { x: 0, opacity: 1, duration: 0.24, stagger: 0.04, ease: 'power2.out' },
             0.16
           )
           .fromTo(
             '.footer-divider-rule',
             { scaleX: 0 },
-            { scaleX: 1, duration: 0.45, ease: 'power3.out' },
+            { scaleX: 1, duration: 0.35, ease: 'power2.out' },
             0.22
           )
           .fromTo(
             '.footer-legal',
-            { x: -18, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.32, ease: 'power2.out' },
-            0.28
+            { x: -14, opacity: 0.2 },
+            { x: 0, opacity: 1, duration: 0.25, ease: 'power2.out' },
+            0.3
           )
           .fromTo(
             '.footer-disclaimer',
-            { x: 18, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.32, ease: 'power2.out' },
-            0.31
+            { x: 14, opacity: 0.2 },
+            { x: 0, opacity: 1, duration: 0.25, ease: 'power2.out' },
+            0.34
           );
       }, el);
 

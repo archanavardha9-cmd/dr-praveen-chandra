@@ -45,9 +45,9 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* Balanced Editorial Rhythm */
-  --container-max: 1280px;
+  --container-max: 1240px;
   --container-pad: clamp(18px, 4vw, 48px);
-  --section-pad: clamp(48px, 5.5vw, 80px);
+  --section-pad: clamp(64px, 7.5vw, 108px);
   --header-height: 72px;
 
   /* Radius Scale */
@@ -131,10 +131,32 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0 var(--container-pad);
 }
 
-.section {
+.section,
+.section-viewport {
   padding: var(--section-pad) 0;
   position: relative;
   overflow: clip;
+}
+
+.overlap-stage {
+  position: relative;
+  overflow: clip;
+  background-clip: padding-box;
+  will-change: transform, border-radius;
+}
+
+.overlap-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 28, 50, 0.34);
+  opacity: var(--overlap-veil, 0);
+  pointer-events: none;
+  z-index: 9;
+}
+
+.overlap-stage--incoming {
+  box-shadow: 0 -26px 64px rgba(5, 34, 58, 0.18);
 }
 
 .tabular-nums {
@@ -169,11 +191,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .section-heading {
-  font-size: clamp(1.8rem, 3.1vw, 2.6rem);
+  font-size: clamp(1.75rem, 2.9vw, 2.5rem);
   font-weight: 600;
   color: var(--ink-primary);
   letter-spacing: -0.02em;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.45rem;
 }
 
 .section-heading--light {
@@ -181,10 +203,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .section-lead {
-  font-size: clamp(0.95rem, 1.25vw, 1.05rem);
+  font-size: clamp(0.92rem, 1.2vw, 1.02rem);
   color: var(--ink-muted);
-  line-height: 1.58;
-  max-width: 54ch;
+  line-height: 1.54;
+  max-width: 56ch;
 }
 
 .section-lead--light {
@@ -267,16 +289,30 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 6px 16px rgba(0, 91, 148, 0.1);
 }
 
-.btn-clinical--light {
+.btn-clinical--light,
+.btn-clinical--white {
   background-color: #ffffff;
   color: var(--stage-sapphire);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
 }
 
-.btn-clinical--light:hover {
+.btn-clinical--light:hover,
+.btn-clinical--white:hover {
   background-color: var(--canvas-ice);
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+.btn-clinical--ghost-light {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.btn-clinical--ghost-light:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: #ffffff;
+  transform: translateY(-2px);
 }
 
 /* ── Auto-Cycle Synchronized Progress Bar ── */

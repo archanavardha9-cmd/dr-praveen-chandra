@@ -1,4 +1,4 @@
-// Blog.jsx – Warm-Stone Broadsheet Masthead Hero, Vascular-Flow Monograph Spread & Staggered Knowledge Grid
+// Blog.jsx – Proportional Broadsheet Front-Page Hero, Asymmetric Featured Monograph Duo & Paginated 6-Card Directory
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
@@ -7,13 +7,18 @@ import SplitHeading from '../../components/motion/SplitHeading';
 import ResponsiveImage from '../../components/common/ResponsiveImage';
 import SectionBackground from '../../components/backgrounds/SectionBackground';
 import HeartAnimation from '../../components/backgrounds/HeartAnimation';
+import {
+  animateProgressiveHeader,
+  applyScrollColorShift,
+  initSectionOverlapTransitions,
+} from '../../utils/motionHelpers';
 import { BLOG_POSTS } from '../../data/blogData';
-import { CONTACT_INFO } from '../../data/doctorData';
+import { CONTACT_INFO, DOCTOR } from '../../data/doctorData';
 import './Blog.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const POSTS_PER_PAGE = 9;
+const POSTS_PER_PAGE = 6;
 
 export default function Blog() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -27,15 +32,14 @@ export default function Blog() {
       ? BLOG_POSTS
       : BLOG_POSTS.filter((p) => p.category === selectedCategory);
 
-  const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE);
-  const currentPosts = filteredPosts.slice(
+  const featuredPost = filteredPosts[0] || BLOG_POSTS[0];
+  const listingSource = filteredPosts.length > 1 ? filteredPosts.slice(1) : filteredPosts;
+
+  const totalPages = Math.ceil(listingSource.length / POSTS_PER_PAGE);
+  const currentPosts = listingSource.slice(
     (currentPage - 1) * POSTS_PER_PAGE,
     currentPage * POSTS_PER_PAGE
   );
-
-  const hasLeadFeature = currentPosts.length > 1;
-  const leadPost = hasLeadFeature ? currentPosts[0] : null;
-  const gridPosts = hasLeadFeature ? currentPosts.slice(1) : currentPosts;
 
   const handleCategoryChange = (cat) => {
     setSelectedCategory(cat);
@@ -50,75 +54,98 @@ export default function Blog() {
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // ── 1. WARM-STONE BROADSHEET MASTHEAD HERO — Staggered column reveal + curtain plate ──
+        // ── 0. UNIFIED SECTION-OVERLAP CURTAIN STACK ──
+        initSectionOverlapTransitions(scopeEl, ':scope > section');
+
+        // ── 1. BROADSHEET FRONT-PAGE HERO ──
         const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
-          .fromTo('.blog-mast-kicker', { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0.04)
+          .fromTo('.blog-mast-kicker', { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, 0.02)
           .fromTo(
             '.blog-hero-title .split-word-inner',
             { yPercent: 110, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.56, stagger: 0.04 },
-            0.08
+            { yPercent: 0, opacity: 1, duration: 0.5, stagger: 0.036 },
+            0.06
           )
-          .fromTo('.blog-hero-lead', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.2)
+          .fromTo('.blog-hero-lead', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, 0.16)
           .fromTo(
             '.blog-mast-plate',
-            { clipPath: 'inset(0 0 0 100% round 18px)', scale: 1.04, opacity: 0 },
-            { clipPath: 'inset(0 0 0 0% round 18px)', scale: 1, opacity: 1, duration: 0.72 },
-            0.08
+            { clipPath: 'inset(0 12% 0 12% round 20px)', scale: 0.96, opacity: 0 },
+            { clipPath: 'inset(0 0% 0 0% round 20px)', scale: 1, opacity: 1, duration: 0.65 },
+            0.12
           )
-          .fromTo('.blog-stat-box', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.24);
+          .fromTo('.blog-stat-box', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, stagger: 0.06 }, 0.28);
 
-        gsap.to('.blog-mast-plate', {
-          y: -22,
-          ease: 'none',
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: '.blog-hero-monument',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          })
+          .to('.blog-mast-plate', { scale: 0.94, y: 26, ease: 'none' }, 0)
+          .to('.blog-hero-stats', { y: 18, ease: 'none' }, 0);
+
+        // ── 2. FEATURED MONOGRAPH STAGE (OPPOSING SHRINK/GROW + COLOR SHIFT) ──
+        const featSec = scopeEl.querySelector('.blog-featured-stage');
+        applyScrollColorShift(featSec, {
+          fromGradient: 'linear-gradient(180deg, #ffffff 0%, #f4f9fe 100%)',
+          toGradient: 'linear-gradient(180deg, #eef6fd 0%, #eaf6f3 100%)',
+        });
+
+        const featTl = gsap.timeline({
           scrollTrigger: {
-            trigger: '.blog-hero-monument',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6,
+            trigger: '.blog-featured-stage',
+            start: 'top 92%',
+            end: 'top 24%',
+            scrub: 0.48,
+            invalidateOnRefresh: true,
           },
         });
 
-        // ── Filter bar clean horizontal glide ──
-        gsap.fromTo(
-          '.blog-filter-bar',
-          { x: -36 },
-          {
-            x: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.blog-listing-stage',
-              start: 'top 92%',
-              end: 'top 58%',
-              scrub: 0.6,
-            },
-          }
-        );
+        featTl
+          .fromTo('.blog-filter-tab', { y: 18, scale: 0.93, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, stagger: 0.03 }, 0)
+          .fromTo('.blog-lead-media', { x: -38, scale: 1.07, opacity: 0.35 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.06)
+          .fromTo('.blog-lead-companion', { x: 38, scale: 0.86, opacity: 0.3 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.1)
+          .fromTo('.blog-lead-bar', { y: 26, opacity: 0.3 }, { y: 0, opacity: 1, duration: 0.38 }, 0.22);
 
-        // ── 3. CONSULTATION CTA RIBBON ──
+        // ── 3. CONSULTATION CTA STAGE ──
+        const ctaSec = scopeEl.querySelector('.blog-cta-ribbon');
+        applyScrollColorShift(ctaSec, {
+          fromGradient: 'linear-gradient(135deg, #094d7a 0%, #0a6394 55%, #0b6e80 100%)',
+          toGradient: 'linear-gradient(135deg, #06395c 0%, #0a5875 55%, #0c787a 100%)',
+        });
+
         const ctaTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.blog-cta-ribbon',
-            start: 'top 92%',
-            end: 'bottom 15%',
-            scrub: 0.65,
+            start: 'top 94%',
+            end: 'top 42%',
+            scrub: 0.45,
+            invalidateOnRefresh: true,
           },
         });
-        ctaTl
-          .fromTo('.blog-cta-inner > div:first-child', { x: -55 }, { x: 0, duration: 0.4 }, 0)
-          .fromTo('.blog-cta-inner .btn-clinical', { x: 55 }, { x: 0, duration: 0.4 }, 0)
-          .to('.blog-cta-inner', { scale: 1, y: 0, duration: 0.35 }, 0.4)
-          .to('.blog-cta-inner', { scale: 0.96, y: -14, duration: 0.25 }, 0.75);
+        ctaTl.fromTo(
+          '.blog-cta-center > *',
+          { y: 26, scale: 0.96, opacity: 0.28 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
+          0
+        );
       }, scopeEl);
 
-      return () => ctx.revert();
+      const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
+      return () => {
+        clearTimeout(timer);
+        ctx.revert();
+      };
     });
 
     return () => mm.revert();
   }, []);
 
-  // Lead editorial spread + staggered grid cards
+  // Re-animate 6-card directory on page/category change
   useEffect(() => {
     const scopeEl = pageRef.current;
     if (!scopeEl) return undefined;
@@ -127,47 +154,38 @@ export default function Blog() {
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        if (document.querySelector('.blog-lead-spread')) {
+        const listSec = scopeEl.querySelector('.blog-listing-stage');
+        animateProgressiveHeader(listSec);
+        applyScrollColorShift(listSec, {
+          fromBg: '#f6f4ef',
+          toBg: '#ebf4fb',
+          accentSelector: '.blog-compact-cat-text',
+          fromAccent: '#005b94',
+          toAccent: '#097c7c',
+        });
+
+        const cards = gsap.utils.toArray('.blog-compact-card');
+        if (cards.length) {
           gsap.fromTo(
-            '.blog-lead-spread',
-            { scale: 0.93, y: 28, clipPath: 'inset(4% 3% 4% 3% round 22px)' },
+            cards,
+            { y: 38, scale: 0.91, opacity: 0.3 },
             {
-              scale: 1,
               y: 0,
-              clipPath: 'inset(0% 0% 0% 0% round 22px)',
-              ease: 'none',
+              scale: 1,
+              opacity: 1,
+              duration: 0.45,
+              stagger: 0.06,
+              ease: 'power2.out',
               scrollTrigger: {
-                trigger: '.blog-lead-spread',
+                trigger: '.blog-compact-grid',
                 start: 'top 92%',
-                end: 'top 52%',
-                scrub: 0.65,
+                end: 'top 36%',
+                scrub: 0.48,
+                invalidateOnRefresh: true,
               },
             }
           );
         }
-
-        const cards = gsap.utils.toArray('.blog-compact-card');
-        cards.forEach((card, i) => {
-          const rot = i % 3 === 0 ? -1.4 : i % 3 === 2 ? 1.4 : 0;
-          const cardTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 94%',
-              end: 'bottom 8%',
-              scrub: 0.65,
-            },
-          });
-
-          cardTl
-            .fromTo(
-              card,
-              { scale: 0.92, y: 34, rotate: rot },
-              { scale: 1, y: 0, rotate: 0, duration: 0.36, ease: 'power2.out' },
-              0
-            )
-            .to(card, { scale: 1, y: 0, rotate: 0, duration: 0.36 }, 0.36)
-            .to(card, { scale: 0.95, y: -16, duration: 0.28, ease: 'power2.in' }, 0.72);
-        });
       }, scopeEl);
 
       ScrollTrigger.refresh();
@@ -179,56 +197,52 @@ export default function Blog() {
 
   return (
     <div ref={pageRef} className="blog-page-root">
-      {/* ── 1. LUMINOUS WARM-STONE BROADSHEET MASTHEAD HERO ── */}
-      <section className="blog-hero-monument" aria-label="Cardiology Insights & Articles">
-        <SectionBackground variant="cardiac-particles" theme="light" focalX={0.78} focalY={0.48} />
+      {/* ── 1. PROPORTIONAL BROADSHEET FRONT-PAGE HERO (NON-SPLIT) ── */}
+      <section className="section blog-hero-monument" aria-label="Cardiology Insights & Articles">
+        <SectionBackground variant="cardiac-chamber" theme="light" focalX={0.5} focalY={0.48} />
 
-        <div className="container blog-z1">
-          <div className="blog-hero-split-grid">
-            <div className="blog-mast-copy">
-              <div className="blog-mast-kicker">
-                Clinical Monograph &amp; Editorial Archive
-              </div>
-              <SplitHeading as="h1" className="blog-hero-title" text="Comprehensive Cardiology Knowledge Base" />
-              <p className="blog-hero-lead">
-                Over 50 clinical articles and procedure guides authored by Padma Shri Dr. Praveen Chandra — covering TAVI aortic valves, MitraClip repair, Intravascular Lithotripsy (IVL), and acute cardiac care at Medanta – The Medicity.
-              </p>
+        <div className="container blog-z1 blog-hero-shell">
+          <div className="blog-mast-header">
+            <div className="blog-mast-kicker">
+              Clinical Monograph &amp; Editorial Archive · Medanta Heart Institute
             </div>
+            <SplitHeading as="h1" className="blog-hero-title" text="Comprehensive Cardiology Knowledge Base" />
+            <p className="blog-hero-lead">
+              Clinical guides authored by Padma Shri Dr. Praveen Chandra — covering TAVI aortic valves, MitraClip repair, Intravascular Lithotripsy (IVL), and preventive heart care.
+            </p>
+          </div>
 
-            <div className="blog-mast-ledger-col">
-              <div className="blog-mast-plate">
-                <ResponsiveImage
-                  src="/images/publications/tavi-multidisciplinary-planning.webp"
-                  alt="TAVI and Structural Heart Clinical Publication"
-                  priority
-                  objectFit="cover"
-                  objectPosition="center"
-                  sizes="(max-width: 960px) 92vw, 480px"
-                />
-              </div>
+          <div className="blog-mast-plate">
+            <ResponsiveImage
+              src="/images/publications/tavi-multidisciplinary-planning.webp"
+              alt="TAVI and Structural Heart Clinical Publication"
+              priority
+              objectFit="cover"
+              objectPosition="center"
+              sizes="(max-width: 960px) 94vw, 960px"
+            />
+          </div>
 
-              <div className="blog-hero-stats">
-                <div className="blog-stat-box">
-                  <span className="blog-stat-num tabular-nums">{BLOG_POSTS.length}+</span>
-                  <span className="blog-stat-lbl">Full Articles</span>
-                </div>
-                <div className="blog-stat-box">
-                  <span className="blog-stat-num tabular-nums">30+ Yrs</span>
-                  <span className="blog-stat-lbl">Clinical Insight</span>
-                </div>
-                <div className="blog-stat-box">
-                  <span className="blog-stat-num tabular-nums">100%</span>
-                  <span className="blog-stat-lbl">Original Text</span>
-                </div>
-              </div>
+          <div className="blog-hero-stats">
+            <div className="blog-stat-box">
+              <span className="blog-stat-num tabular-nums">{BLOG_POSTS.length}+</span>
+              <span className="blog-stat-lbl">Clinical Articles</span>
+            </div>
+            <div className="blog-stat-box">
+              <span className="blog-stat-num tabular-nums">30+ Yrs</span>
+              <span className="blog-stat-lbl">Cath Lab Experience</span>
+            </div>
+            <div className="blog-stat-box">
+              <span className="blog-stat-num tabular-nums">100%</span>
+              <span className="blog-stat-lbl">Original Medical Prose</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 2. EDITORIAL LEAD SPREAD + STAGGERED ARTICLE GRID ── */}
-      <section className="section blog-listing-stage" aria-label="All Blog Articles">
-        <SectionBackground variant="vascular-flow" theme="light" />
+      {/* ── 2. TOPIC FILTER + ASYMMETRIC FEATURED CLINICAL MONOGRAPH ── */}
+      <section className="section blog-featured-stage" aria-label="Featured Monograph">
+        <SectionBackground variant="vascular-flow" theme="light" focalY={0.5} />
 
         <div className="container blog-z1">
           <div className="blog-filter-bar" role="tablist" aria-label="Filter articles by category">
@@ -246,49 +260,84 @@ export default function Blog() {
             ))}
           </div>
 
-          {leadPost && (
-            <article className="blog-lead-spread">
-              <div className="blog-lead-media">
-                <ResponsiveImage
-                  src={leadPost.image}
-                  fallbackSrc="/images/publications/tavi-multidisciplinary-planning.webp"
-                  alt={leadPost.title}
-                  objectFit="contain"
-                  sizes="(max-width: 960px) 92vw, 520px"
-                />
-              </div>
-              <div className="blog-lead-body">
-                <div className="blog-compact-meta">
-                  <span className="blog-lead-tag">Featured Clinical Guide</span>
-                  <span aria-hidden="true">·</span>
-                  {leadPost.category && (
-                    <>
-                      <span className="blog-compact-cat-text">{leadPost.category}</span>
-                      <span aria-hidden="true">·</span>
-                    </>
-                  )}
-                  <span>{leadPost.date}</span>
+          {featuredPost && (
+            <article className="blog-lead-feature">
+              <div className="blog-lead-visual-duo">
+                <div className="blog-lead-media">
+                  <ResponsiveImage
+                    src={featuredPost.image}
+                    fallbackSrc="/images/publications/tavi-multidisciplinary-planning.webp"
+                    alt={featuredPost.title}
+                    objectFit="cover"
+                    objectPosition="center"
+                    sizes="(max-width: 960px) 92vw, 660px"
+                  />
                 </div>
-                <h2 className="blog-lead-title">
-                  <Link to={`/blog/${leadPost.slug}`}>{leadPost.title}</Link>
-                </h2>
-                <Link to={`/blog/${leadPost.slug}`} className="btn-clinical btn-clinical--primary">
+                <div className="blog-lead-companion">
+                  <ResponsiveImage
+                    src={DOCTOR.images.cathLab}
+                    alt="Dr. Praveen Chandra performing interventional procedure at Medanta Cath Lab"
+                    objectFit="cover"
+                    objectPosition="center 22%"
+                    sizes="(max-width: 960px) 92vw, 380px"
+                  />
+                  <div className="blog-lead-companion-caption">
+                    <span>Authored By Chairman</span>
+                    <p>Padma Shri Dr. Praveen Chandra · Medanta Heart Institute</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="blog-lead-bar">
+                <div className="blog-lead-copy">
+                  <div className="blog-compact-meta">
+                    <span className="blog-lead-tag">Featured Monograph</span>
+                    <span>·</span>
+                    {featuredPost.category && (
+                      <>
+                        <span className="blog-compact-cat-text">{featuredPost.category}</span>
+                        <span>·</span>
+                      </>
+                    )}
+                    <span>{featuredPost.date}</span>
+                  </div>
+                  <h2 className="blog-lead-title">
+                    <Link to={`/blog/${featuredPost.slug}`}>{featuredPost.title}</Link>
+                  </h2>
+                </div>
+                <Link to={`/blog/${featuredPost.slug}`} className="btn-clinical btn-clinical--primary">
                   Read Full Monograph →
                 </Link>
               </div>
             </article>
           )}
+        </div>
+      </section>
+
+      {/* ── 3. PAGINATED 6-CARD ARCHIVE DIRECTORY ── */}
+      <section className="section blog-listing-stage" id="blog-articles" aria-label="All Blog Articles">
+        <div className="container blog-z1">
+          <div className="blog-dir-head">
+            <div>
+              <div className="section-kicker">Editorial Index</div>
+              <SplitHeading as="h2" className="section-heading" text="Published Clinical Guides" />
+            </div>
+            <span className="blog-page-indicator tabular-nums">
+              Page {currentPage} of {totalPages} ({listingSource.length} articles)
+            </span>
+          </div>
 
           <div className="blog-compact-grid">
-            {gridPosts.map((post) => (
+            {currentPosts.map((post) => (
               <article key={post.id} className="blog-compact-card">
                 <div className="blog-compact-thumb">
                   <ResponsiveImage
                     src={post.image}
                     fallbackSrc="/images/illustrations/coronary-stent-ivl.webp"
                     alt={post.title}
-                    objectFit="contain"
-                    sizes="(max-width: 768px) 92vw, 360px"
+                    objectFit="cover"
+                    objectPosition="center"
+                    sizes="(max-width: 768px) 92vw, 380px"
                   />
                 </div>
 
@@ -297,17 +346,17 @@ export default function Blog() {
                     {post.category && (
                       <>
                         <span className="blog-compact-cat-text">{post.category}</span>
-                        <span aria-hidden="true">·</span>
+                        <span>·</span>
                       </>
                     )}
                     <span>{post.date}</span>
                   </div>
-                  <h2 className="blog-compact-title">
+                  <h3 className="blog-compact-title">
                     <Link to={`/blog/${post.slug}`}>{post.title}</Link>
-                  </h2>
+                  </h3>
                   <div className="blog-compact-action">
                     <Link to={`/blog/${post.slug}`} className="btn-read-full">
-                      Read Full Article <span aria-hidden="true">→</span>
+                      Read Full Article →
                     </Link>
                   </div>
                 </div>
@@ -322,7 +371,7 @@ export default function Blog() {
                 className="pagination-btn"
                 onClick={() => {
                   setCurrentPage((p) => Math.max(1, p - 1));
-                  window.scrollTo({ top: 400, behavior: 'smooth' });
+                  document.getElementById('blog-articles')?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 disabled={currentPage === 1}
               >
@@ -337,7 +386,7 @@ export default function Blog() {
                     className={`pagination-num ${currentPage === num ? 'is-active' : ''}`}
                     onClick={() => {
                       setCurrentPage(num);
-                      window.scrollTo({ top: 400, behavior: 'smooth' });
+                      document.getElementById('blog-articles')?.scrollIntoView({ behavior: 'smooth' });
                     }}
                   >
                     {num}
@@ -350,7 +399,7 @@ export default function Blog() {
                 className="pagination-btn"
                 onClick={() => {
                   setCurrentPage((p) => Math.min(totalPages, p + 1));
-                  window.scrollTo({ top: 400, behavior: 'smooth' });
+                  document.getElementById('blog-articles')?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 disabled={currentPage === totalPages}
               >
@@ -361,20 +410,20 @@ export default function Blog() {
         </div>
       </section>
 
-      {/* ── 3. CONSULTATION CALLOUT ── */}
-      <section className="blog-cta-ribbon" aria-label="Schedule Consultation">
+      {/* ── 4. CONSULTATION CALLOUT ── */}
+      <section className="section blog-cta-ribbon" aria-label="Schedule Consultation">
         <HeartAnimation variant="ecg" color="#7dd3fc" />
+        <SectionBackground variant="footer-horizon" theme="dark" />
         <div className="container blog-z1">
-          <div className="blog-cta-inner">
-            <div>
-              <h2>Have Questions About a Complex Cardiac Condition?</h2>
-              <p>Schedule an outpatient evaluation with Padma Shri Dr. Praveen Chandra at Medanta – The Medicity.</p>
-            </div>
+          <div className="blog-cta-center">
+            <span className="section-kicker section-kicker--light">Medanta – The Medicity, Gurugram</span>
+            <h2>Have Questions About a Complex Cardiac Condition?</h2>
+            <p>Schedule an outpatient evaluation with Padma Shri Dr. Praveen Chandra at Medanta – The Medicity.</p>
             <a
               href={CONTACT_INFO.appointmentUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-clinical btn-clinical--light"
+              className="btn-clinical btn-clinical--white"
             >
               Book Consultation at Medanta ↗
             </a>

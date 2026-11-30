@@ -1,4 +1,4 @@
-/* SectionBackground.css – Layered scroll-reactive canvas, animated gradients & parallax medical visuals */
+/* SectionBackground.css – Strictly scroll-driven medical vector, cinema backdrop & ECG layers */
 
 .sec-bg-layer {
   position: absolute;
@@ -18,14 +18,14 @@
 
 .sec-bg-cine-media {
   position: absolute;
-  inset: -6%;
-  opacity: 0.14;
-  filter: saturate(0.85) contrast(1.06);
+  inset: -4%;
+  opacity: 0.16;
+  filter: saturate(0.88) contrast(1.06);
   will-change: transform;
 }
 
 .sec-bg-layer--dark .sec-bg-cine-media {
-  opacity: 0.18;
+  opacity: 0.22;
   mix-blend-mode: luminosity;
 }
 
@@ -33,59 +33,40 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: slowBackdropDrift 22s ease-in-out infinite alternate;
-}
-
-@keyframes slowBackdropDrift {
-  0% { transform: scale(1) translate3d(0, 0, 0); }
-  100% { transform: scale(1.06) translate3d(-1.5%, -1%, 0); }
+  will-change: transform;
 }
 
 .sec-bg-gradient-drift {
   position: absolute;
   inset: 0;
-  opacity: 0.55;
+  opacity: 0.72;
 }
 
 .sec-bg-layer--light .sec-bg-gradient-drift {
   background:
-    radial-gradient(circle at 18% 22%, rgba(0, 91, 148, 0.06) 0%, transparent 48%),
-    radial-gradient(circle at 84% 78%, rgba(9, 124, 124, 0.07) 0%, transparent 46%);
+    radial-gradient(circle at 20% 24%, rgba(0, 91, 148, 0.065) 0%, transparent 50%),
+    radial-gradient(circle at 82% 76%, rgba(9, 124, 124, 0.075) 0%, transparent 48%);
 }
 
 .sec-bg-layer--dark .sec-bg-gradient-drift {
   background:
-    radial-gradient(circle at 82% 22%, rgba(126, 200, 240, 0.14) 0%, transparent 48%),
-    radial-gradient(circle at 18% 82%, rgba(9, 124, 124, 0.18) 0%, transparent 46%);
+    radial-gradient(circle at 80% 22%, rgba(126, 200, 240, 0.16) 0%, transparent 50%),
+    radial-gradient(circle at 20% 80%, rgba(9, 124, 124, 0.2) 0%, transparent 48%);
 }
 
 .sec-bg-ecg-svg {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 10%;
+  bottom: 8%;
   width: 100%;
-  height: 84px;
+  height: 92px;
 }
 
 .sec-bg-ecg-path {
-  stroke: rgba(0, 91, 148, 0.22);
-  stroke-dasharray: 320 960;
-  animation: secEcgRun 6s linear infinite;
+  stroke: rgba(0, 91, 148, 0.26);
 }
 
 .sec-bg-layer--dark .sec-bg-ecg-path {
-  stroke: rgba(126, 200, 240, 0.28);
-}
-
-@keyframes secEcgRun {
-  from { stroke-dashoffset: 1280; }
-  to { stroke-dashoffset: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sec-bg-cine-media img,
-  .sec-bg-ecg-path {
-    animation: none;
-  }
+  stroke: rgba(126, 200, 240, 0.32);
 }

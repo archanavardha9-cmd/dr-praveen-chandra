@@ -1,4 +1,4 @@
-// Home.jsx – Multi-layer asymmetric hero, scroll-controlled particle/vascular backdrops & distinct section choreographies
+// Home.jsx – Non-split vertical portrait hero, asymmetric alternating image/video stages & scrubbed visual choreography
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -11,7 +11,12 @@ import ResponsiveImage from '../../components/common/ResponsiveImage';
 import SectionBackground from '../../components/backgrounds/SectionBackground';
 import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import { useAutoCycle } from '../../hooks/useAutoCycle';
-import { animateNumericCounters } from '../../utils/motionHelpers';
+import {
+  animateNumericCounters,
+  animateProgressiveHeader,
+  applyScrollColorShift,
+  initSectionOverlapTransitions,
+} from '../../utils/motionHelpers';
 import {
   DOCTOR,
   ANATOMY_HOTSPOTS,
@@ -30,6 +35,7 @@ const HERO_SLIDES = [
     label: 'Chairman, Medanta',
     caption: 'Dr. Praveen Chandra — Chairman, Interventional Cardiology',
     image: DOCTOR.images.hero,
+    objectPos: 'center 14%',
     companion: DOCTOR.images.cathLab,
     companionLabel: 'Medanta Cath Lab, Gurugram',
   },
@@ -39,6 +45,7 @@ const HERO_SLIDES = [
     label: 'Padma Shri 2016',
     caption: 'Conferred the Padma Shri by the President of India (2016)',
     image: DOCTOR.images.awardPodium,
+    objectPos: 'center 22%',
     companion: DOCTOR.images.hero,
     companionLabel: 'Rashtrapati Bhavan Investiture',
   },
@@ -48,6 +55,7 @@ const HERO_SLIDES = [
     label: 'Cath Lab Pioneer',
     caption: 'Leading complex coronary & structural heart procedures',
     image: DOCTOR.images.cathLab,
+    objectPos: 'center 26%',
     companion: DOCTOR.images.consultation,
     companionLabel: 'Structural Heart Program',
   },
@@ -108,9 +116,9 @@ export default function Home() {
   const currentHotspot = ANATOMY_HOTSPOTS[anatomyCycle.activeIndex];
   const currentDevice = DEVICES_SHOWCASE[deviceCycle.activeIndex];
   const nextDevice = DEVICES_SHOWCASE[(deviceCycle.activeIndex + 1) % DEVICES_SHOWCASE.length];
-  const thirdDevice = DEVICES_SHOWCASE[(deviceCycle.activeIndex + 2) % DEVICES_SHOWCASE.length];
   const currentLegacy = LEGACY_COLLAGE[legacyCycle.activeIndex];
   const currentVideo = SPOTLIGHT_VIDEOS[videoCycle.activeIndex];
+  const isDevicesReversed = deviceCycle.activeIndex % 2 === 1;
 
   useEffect(() => {
     const scopeEl = homeRef.current;
@@ -120,201 +128,183 @@ export default function Home() {
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // ── 1. HERO ENTRANCE — Split directional meeting + crisp above-the-fold timing ──
+        // ── 0. UNIFIED SECTION-OVERLAP CURTAIN STACK ──
+        initSectionOverlapTransitions(scopeEl, ':scope > section');
+
+        // ── 1. HERO ENTRANCE + SCROLL-DRIVEN SCALE/POSITION CONVERGENCE ──
         const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
-          .fromTo('.hero-sapphire-wedge', { xPercent: 18, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.65 }, 0)
-          .fromTo('.hero-editorial-kicker', { x: -32, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0.04)
+          .fromTo('.hero-editorial-kicker', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.02)
           .fromTo(
             '.hero-editorial-title .split-word-inner',
             { yPercent: 110, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.55, stagger: 0.035 },
-            0.08
+            { yPercent: 0, opacity: 1, duration: 0.54, stagger: 0.036 },
+            0.06
           )
-          .fromTo('.hero-editorial-lead', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45 }, 0.24)
-          .fromTo(
-            '.hero-editorial-actions > *',
-            { y: 16, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.42, stagger: 0.08 },
-            0.3
-          )
-          .fromTo('.hero-ledger-cell', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.36)
-          .fromTo(
-            '.hero-visual-stack',
-            { x: 48, scale: 0.94, opacity: 0 },
-            { x: 0, scale: 1, opacity: 1, duration: 0.65 },
-            0.12
-          )
-          .fromTo(
-            '.hero-companion-inset',
-            { x: -26, y: 24, opacity: 0 },
-            { x: 0, y: 0, opacity: 1, duration: 0.55 },
-            0.32
-          );
+          .fromTo('.hero-editorial-lead', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.2)
+          .fromTo('.hero-editorial-actions > *', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.08 }, 0.26)
+          .fromTo('.hero-main-frame', { x: -42, scale: 0.94, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.68 }, 0.16)
+          .fromTo('.hero-companion-column', { x: 42, scale: 0.94, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.68 }, 0.22)
+          .fromTo('.hero-ledger-cell', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, 0.34);
 
         animateNumericCounters('.hero-ledger-val', {
           trigger: '.home-hero-stage',
           start: 'top 95%',
         });
 
-        // Hero gentle scroll-out parallax separation (reversible on scroll back up)
-        gsap.to('.hero-visual-stack', {
-          y: -34,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.home-hero-stage',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6,
-          },
-        });
-        gsap.to('.hero-companion-inset', {
-          y: 26,
-          x: -14,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.home-hero-stage',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6,
-          },
+        // Subtle Hero scale/position drift while scrolling toward Atlas
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: '.home-hero-stage',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          })
+          .to('.hero-main-frame', { scale: 0.93, x: -24, y: 40, ease: 'none' }, 0)
+          .to('.hero-companion-card', { scale: 1.04, x: 20, y: -12, ease: 'none' }, 0)
+          .to('.hero-editorial-ledger', { y: 24, ease: 'none' }, 0);
+
+        // ── 2. ANATOMY STAGE — Progressive Header, Dual Card Scale/Slide & Sapphire->Teal Color Shift ──
+        const anatSec = scopeEl.querySelector('.home-anatomy-stage');
+        animateProgressiveHeader(anatSec);
+        applyScrollColorShift(anatSec, {
+          fromGradient: 'linear-gradient(135deg, #094d7a 0%, #0a6394 55%, #0b6e80 100%)',
+          toGradient: 'linear-gradient(135deg, #06385a 0%, #095978 55%, #0c7b7d 100%)',
+          accentSelector: '.anat-milestone-gold, .section-kicker--light',
+          fromAccent: '#f0c975',
+          toAccent: '#7ec8f0',
         });
 
-        // ── 2. ANATOMY STAGE — Iris clip-path uncover + orbital ring scale + diagonal split ──
         const anatTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-anatomy-stage',
-            start: 'top 88%',
-            end: 'bottom 12%',
-            scrub: 0.75,
+            start: 'top 92%',
+            end: 'top 24%',
+            scrub: 0.48,
             invalidateOnRefresh: true,
           },
         });
 
         anatTl
-          .fromTo('.anat-section-header .section-heading', { x: -48 }, { x: 0, duration: 0.32, ease: 'power2.out' }, 0)
-          .fromTo('.anat-section-header .section-lead', { x: 48 }, { x: 0, duration: 0.32, ease: 'power2.out' }, 0)
-          .fromTo(
-            '.anatomy-circle-backdrop',
-            { scale: 0.55, rotate: -18 },
-            { scale: 1.05, rotate: 0, duration: 0.36, ease: 'power2.out' },
-            0
-          )
-          .fromTo(
-            '.anatomy-image-holder',
-            { clipPath: 'circle(24% at 50% 50%)', scale: 0.88, y: 36 },
-            { clipPath: 'circle(75% at 50% 50%)', scale: 1, y: 0, duration: 0.36, ease: 'power2.out' },
-            0
-          )
-          .fromTo(
-            '.anatomy-dynamic-stage',
-            { x: 64, y: 24 },
-            { x: 0, y: 0, duration: 0.36, ease: 'power2.out' },
-            0.03
-          )
-          .fromTo('.anatomy-zone-rail', { y: 36 }, { y: 0, duration: 0.32 }, 0.05)
-          .to('.anatomy-image-holder', { scale: 1, y: 0, duration: 0.34 }, 0.36)
-          .to('.anatomy-diagram-stage', { y: -28, scale: 0.94, duration: 0.3, ease: 'power1.in' }, 0.7)
-          .to('.anatomy-dynamic-stage', { x: 32, y: -18, duration: 0.3, ease: 'power1.in' }, 0.7);
+          .fromTo('.anat-rail-tab', { y: 24, scale: 0.92, opacity: 0.25 }, { y: 0, scale: 1, opacity: 1, duration: 0.3, stagger: 0.05 }, 0.02)
+          .fromTo('.anatomy-diagram-stage', { x: -58, scale: 1.07, opacity: 0.3 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.08)
+          .fromTo('.anat-matched-frame', { x: 58, scale: 0.86, opacity: 0.3 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.1)
+          .fromTo('.anatomy-dossier-bar', { y: 36, scale: 0.94, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.4 }, 0.22);
 
-        // ── 3. DEVICES GALLERY — Spatial Triptych gliding along horizontal vector ──
+        // ── 3. DEVICES GALLERY — Large Shrinking Primary + Expanding Crossing Secondary + Mint->Azure Color Shift ──
+        const devSec = scopeEl.querySelector('.home-devices-stage');
+        animateProgressiveHeader(devSec);
+        applyScrollColorShift(devSec?.querySelector('.devices-mint-band'), {
+          fromGradient: 'linear-gradient(168deg, #ffffff 0%, #eaf6f3 52%, #f4f9fe 100%)',
+          toGradient: 'linear-gradient(168deg, #f1f8fe 0%, #def0fa 52%, #e8f6f3 100%)',
+        });
+
         const devTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-devices-stage',
-            start: 'top 88%',
-            end: 'bottom 12%',
-            scrub: 0.75,
+            start: 'top 92%',
+            end: 'top 24%',
+            scrub: 0.48,
             invalidateOnRefresh: true,
           },
         });
 
         devTl
-          .fromTo('.dev-wide-header .section-heading', { y: -24 }, { y: 0, duration: 0.3 }, 0)
-          .fromTo('.dev-horizontal-tabs', { y: 24 }, { y: 0, duration: 0.3 }, 0.03)
-          .fromTo('.dev-gallery-primary', { scale: 0.88, y: 40 }, { scale: 1.02, y: 0, duration: 0.36, ease: 'power2.out' }, 0)
-          .fromTo(
-            '.dev-gallery-side-left',
-            { x: -72, y: 28, rotate: -3.5 },
-            { x: 0, y: 0, rotate: 0, duration: 0.36, ease: 'power2.out' },
-            0.03
-          )
-          .fromTo(
-            '.dev-gallery-side-right',
-            { x: 72, y: -28, rotate: 3.5 },
-            { x: 0, y: 0, rotate: 0, duration: 0.36, ease: 'power2.out' },
-            0.03
-          )
-          .to('.dev-gallery-primary', { scale: 1, duration: 0.32 }, 0.36)
-          .to('.dev-gallery-side-left', { x: -38, y: -18, rotate: -1.5, duration: 0.32 }, 0.68)
-          .to('.dev-gallery-side-right', { x: 38, y: 18, rotate: 1.5, duration: 0.32 }, 0.68);
+          .fromTo('.dev-h-tab', { y: 20, scale: 0.94, opacity: 0.25 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, stagger: 0.04 }, 0)
+          .fromTo('.dev-primary-stage', { x: 46, y: -26, scale: 1.09, opacity: 0.35 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.5 }, 0.08)
+          .fromTo('.dev-secondary-preview', { x: -46, y: 34, scale: 0.84, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.5 }, 0.12)
+          .fromTo('.dev-spec-bar', { y: 32, scale: 0.95, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.38 }, 0.26);
 
-        // ── 4. LEGACY 4-PHOTO MOSAIC — Converges inward from 4 corners & fans back out on scroll reversal ──
+        // ── 4. LEGACY 4-PHOTO MOSAIC — Staggered Shrink & Corner-to-Grid Settlement ──
+        const legSec = scopeEl.querySelector('.home-legacy-stage');
+        animateProgressiveHeader(legSec);
+        applyScrollColorShift(legSec, {
+          fromBg: '#f5f7fa',
+          toBg: '#e8f3fa',
+          accentSelector: '.legacy-rail-year',
+          fromAccent: '#b8821c',
+          toAccent: '#005b94',
+        });
+
         const legTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-legacy-stage',
-            start: 'top 90%',
-            end: 'bottom 10%',
-            scrub: 0.78,
+            start: 'top 92%',
+            end: 'top 22%',
+            scrub: 0.48,
             invalidateOnRefresh: true,
           },
         });
 
         legTl
-          .fromTo('.leg-section-header', { y: -24 }, { y: 0, duration: 0.3 }, 0)
-          .fromTo('.collage-tile-0', { x: -64, y: -42, rotate: -2.4, scale: 0.9 }, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36 }, 0)
-          .fromTo('.collage-tile-1', { x: 64, y: -38, rotate: 2.2, scale: 0.9 }, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36 }, 0.03)
-          .fromTo('.collage-tile-2', { x: -52, y: 46, rotate: 2, scale: 0.9 }, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36 }, 0.05)
-          .fromTo('.collage-tile-3', { x: 56, y: 46, rotate: -2, scale: 0.9 }, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36 }, 0.07)
-          .fromTo('.legacy-editorial-rail', { y: 34 }, { y: 0, duration: 0.32 }, 0.04)
-          .to('.collage-tile', { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.32 }, 0.36)
-          .to('.collage-tile-0', { x: -42, y: -24, scale: 0.94, duration: 0.32 }, 0.68)
-          .to('.collage-tile-1', { x: 42, y: -24, scale: 0.94, duration: 0.32 }, 0.68)
-          .to('.collage-tile-2', { x: -32, y: 22, scale: 0.94, duration: 0.32 }, 0.68)
-          .to('.collage-tile-3', { x: 32, y: 22, scale: 0.94, duration: 0.32 }, 0.68);
+          .fromTo('.collage-tile-0', { x: 36, y: 28, scale: 1.08, opacity: 0.35 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.04)
+          .fromTo('.collage-tile-1', { x: 58, y: -28, scale: 0.84, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.08)
+          .fromTo('.collage-tile-2', { x: -58, y: 34, scale: 0.86, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.12)
+          .fromTo('.collage-tile-3', { x: 48, y: 40, scale: 0.88, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.16)
+          .fromTo('.legacy-editorial-rail', { y: 30, scale: 0.95, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.38 }, 0.28);
 
-        // ── 5. CLINICAL CINEMA — Widescreen curtain wipe + horizontal filmstrip glide ──
+        // ── 5. CLINICAL CINEMA — Oversized Widescreen Shrink & Unfold + Asymmetric Filmstrip Stagger ──
+        const cinSec = scopeEl.querySelector('.home-cinema-stage');
+        animateProgressiveHeader(cinSec);
+        applyScrollColorShift(cinSec, {
+          fromGradient: 'linear-gradient(155deg, #05223a 0%, #083d66 60%, #0a5870 100%)',
+          toGradient: 'linear-gradient(155deg, #04192b 0%, #094c6e 60%, #0d6d76 100%)',
+          accentSelector: '.cinema-cat-text',
+          fromAccent: '#f0c975',
+          toAccent: '#86e3e3',
+        });
+
         const cinTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-cinema-stage',
-            start: 'top 90%',
-            end: 'bottom 10%',
-            scrub: 0.78,
+            start: 'top 92%',
+            end: 'top 22%',
+            scrub: 0.48,
             invalidateOnRefresh: true,
           },
         });
 
         cinTl
-          .fromTo('.cin-section-header', { y: -22 }, { y: 0, duration: 0.3 }, 0)
           .fromTo(
             '.cinema-widescreen-player',
-            { clipPath: 'inset(0 12% 0 12% round 24px)', scale: 0.92, y: 34 },
-            { clipPath: 'inset(0 0% 0 0% round 24px)', scale: 1, y: 0, duration: 0.38, ease: 'power2.out' },
-            0
+            { clipPath: 'inset(8% 12% 8% 12% round 24px)', scale: 1.09, y: 28, opacity: 0.35 },
+            { clipPath: 'inset(0% 0% 0% 0% round 24px)', scale: 1, y: 0, opacity: 1, duration: 0.48 },
+            0.04
           )
           .fromTo(
             '.cinema-filmstrip-item',
-            { x: 68, y: 18 },
-            { x: 0, y: 0, duration: 0.34, stagger: 0.045, ease: 'power2.out' },
-            0.05
-          )
-          .to('.cinema-widescreen-player', { scale: 1, y: 0, duration: 0.32 }, 0.38)
-          .to('.cinema-widescreen-player', { scale: 0.94, y: -22, duration: 0.3 }, 0.7)
-          .to('.cinema-filmstrip-row', { x: -36, duration: 0.3 }, 0.7);
+            { y: 42, scale: 0.88, opacity: 0.3 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.06 },
+            0.2
+          );
 
-        // ── 6. CONSULTATION RIBBON — Opposing horizontal meet ──
+        // ── 6. CONSULTATION CLOSING STAGE ──
+        const ctaSec = scopeEl.querySelector('.home-consult-ribbon');
+        applyScrollColorShift(ctaSec, {
+          fromGradient: 'linear-gradient(135deg, #0b6b78 0%, #094d7a 100%)',
+          toGradient: 'linear-gradient(135deg, #063d61 0%, #096873 100%)',
+          accentSelector: '.section-kicker--light',
+          fromAccent: '#f0c975',
+          toAccent: '#7ec8f0',
+        });
+
         const ribbonTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.home-consult-ribbon',
             start: 'top 94%',
-            end: 'bottom 20%',
-            scrub: 0.7,
+            end: 'top 42%',
+            scrub: 0.45,
             invalidateOnRefresh: true,
           },
         });
-        ribbonTl
-          .fromTo('.consult-ribbon-copy', { x: -56 }, { x: 0, duration: 0.45 }, 0)
-          .fromTo('.consult-ribbon-actions', { x: 56 }, { x: 0, duration: 0.45 }, 0)
-          .to('.consult-ribbon-flex', { y: 0, duration: 0.55 }, 0.45);
+        ribbonTl.fromTo(
+          '.consult-ribbon-center > *',
+          { y: 28, scale: 0.96, opacity: 0.28 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.08 },
+          0
+        );
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
@@ -329,229 +319,134 @@ export default function Home() {
 
   return (
     <div ref={homeRef} className="home-root">
-      {/* ── 1. ASYMMETRIC SPLIT-AXIS PANORAMA HERO WITH SCROLL-REACTIVE PARTICLES ── */}
+      {/* ── 1. VERTICAL EDITORIAL PORTRAIT & ARCHITECTURAL HERO (NON-SPLIT) ── */}
       <section className="home-hero-stage" aria-label="Introduction">
         <SectionBackground
-          variant="cardiac-particles"
+          variant="cardiac-chamber"
           theme="light"
-          focalX={0.74}
-          focalY={0.48}
-          density={1.1}
+          focalX={0.5}
+          focalY={0.44}
           showEcgTrace
         />
-        <div className="hero-sapphire-wedge" aria-hidden="true" />
 
         <div className="container home-z1">
-          <div className="hero-split-grid">
-            <div className="hero-editorial-col">
-              <div className="hero-editorial-kicker">
-                Padma Shri 2016 · Chairman, Interventional Cardiology
-              </div>
-
-              <SplitHeading
-                as="h1"
-                className="hero-editorial-title"
-                text="Non-Surgical Heart Valve & Coronary Care"
-              />
-
-              <p className="hero-editorial-lead">
-                Dr. Praveen Chandra leads structural heart interventions at Medanta – The Medicity, Gurugram — pioneering TAVI valve replacement, MitraClip repair, and complex coronary angioplasty in India.
-              </p>
-
-              <div className="hero-editorial-actions">
-                <AppointmentButton variant="primary" size="lg" label="Book Appointment" />
-                <Link to="/treatments" className="btn-clinical btn-clinical--secondary">
-                  Explore Procedures →
-                </Link>
-              </div>
-
-              <dl className="hero-editorial-ledger">
-                <div className="hero-ledger-cell">
-                  <dt className="hero-ledger-val tabular-nums">30+</dt>
-                  <dd className="hero-ledger-lbl">Years Clinical Leadership</dd>
-                </div>
-                <div className="hero-ledger-cell">
-                  <dt className="hero-ledger-val tabular-nums">100+</dt>
-                  <dd className="hero-ledger-lbl">Scientific Papers</dd>
-                </div>
-                <div className="hero-ledger-cell">
-                  <dt className="hero-ledger-val tabular-nums">1st in India</dt>
-                  <dd className="hero-ledger-lbl">TAVI &amp; MitraClip Pioneer</dd>
-                </div>
-              </dl>
+          <div className="hero-masthead-center">
+            <div className="hero-editorial-kicker">
+              Padma Shri 2016 · Chairman, Interventional Cardiology
             </div>
 
-            <div className="hero-visual-col">
-              <div className="hero-visual-stack">
-                <div className="hero-main-frame">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentHero.id}
-                      className="hero-main-frame-inner"
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 1.03 }}
-                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      <ResponsiveImage
-                        src={currentHero.image}
-                        alt={currentHero.caption}
-                        priority
-                        objectFit="cover"
-                        objectPosition="center 22%"
-                        sizes="(max-width: 900px) 92vw, 480px"
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                  <div className="hero-frame-caption-bar">
-                    <span className="hero-frame-idx tabular-nums">{currentHero.index}</span>
-                    <span>{currentHero.caption}</span>
-                  </div>
-                </div>
+            <SplitHeading
+              as="h1"
+              className="hero-editorial-title"
+              text="Non-Surgical Heart Valve & Coronary Care"
+            />
 
-                {/* Secondary floating clinical inset with opposing parallax */}
-                <div className="hero-companion-inset" aria-hidden="true">
-                  <div className="hero-companion-img">
-                    <ResponsiveImage
-                      src={currentHero.companion}
-                      alt=""
-                      objectFit="cover"
-                      sizes="180px"
-                    />
-                  </div>
-                  <span className="hero-companion-tag">{currentHero.companionLabel}</span>
-                </div>
-
-                {/* Clean hairline hero chapter switcher */}
-                <div className="hero-slide-switcher" role="tablist" aria-label="Featured highlights">
-                  {HERO_SLIDES.map((slide, idx) => {
-                    const isActive = heroCycle.activeIndex === idx;
-                    return (
-                      <button
-                        key={slide.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        className={`hero-slide-tab ${isActive ? 'is-active' : ''}`}
-                        onClick={() => heroCycle.selectIndex(idx)}
-                      >
-                        <span className="tabular-nums">{slide.index}</span>
-                        <span>{slide.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 2. INTERACTIVE CARDIAC ANATOMY STAGE (DEEP SAPPHIRE + ORBITAL VALVE HARMONICS) ── */}
-      <section className="section home-anatomy-stage" id="anatomy" aria-label="Interactive Cardiac Anatomy">
-        <SectionBackground
-          variant="valve-harmonics"
-          theme="dark"
-          focalX={0.28}
-          focalY={0.52}
-        />
-
-        <div className="container home-z1">
-          <div className="stage-header-row anat-section-header">
-            <div>
-              <div className="section-kicker section-kicker--light">Interactive Cardiac Atlas</div>
-              <SplitHeading
-                as="h2"
-                className="section-heading section-heading--light"
-                text="Target Zone & Catheter Therapy"
-              />
-            </div>
-            <p className="section-lead section-lead--light">
-              Select any cardiac zone to inspect its matched catheter therapy.
+            <p className="hero-editorial-lead">
+              Dr. Praveen Chandra leads structural heart interventions at Medanta – The Medicity, Gurugram — pioneering TAVI valve replacement, MitraClip repair, and complex coronary angioplasty in India.
             </p>
+
+            <div className="hero-editorial-actions">
+              <AppointmentButton variant="primary" size="lg" label="Book Appointment" />
+              <Link to="/treatments" className="btn-clinical btn-clinical--secondary">
+                Explore Procedures →
+              </Link>
+            </div>
           </div>
 
-          <div className="anatomy-stage-grid">
-            <div className="anatomy-diagram-stage">
-              <div className="anatomy-circle-backdrop" aria-hidden="true" />
-              <div className="anatomy-image-holder">
-                <ResponsiveImage
-                  src={DOCTOR.illustrations.anatomy}
-                  alt="Human cardiac anatomy illustration showing valves and coronary arteries"
-                  objectFit="contain"
-                  sizes="(max-width: 900px) 90vw, 480px"
-                />
-                {ANATOMY_HOTSPOTS.map((spot, idx) => {
-                  const isActive = anatomyCycle.activeIndex === idx;
+          <div className="hero-gallery-exhibition">
+            <div className="hero-main-frame">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentHero.id}
+                  className="hero-main-frame-inner"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.02 }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <ResponsiveImage
+                    src={currentHero.image}
+                    alt={currentHero.caption}
+                    priority
+                    objectFit="cover"
+                    objectPosition={currentHero.objectPos}
+                    sizes="(max-width: 960px) 94vw, 640px"
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="hero-frame-caption-bar">
+                <span className="hero-frame-idx tabular-nums">{currentHero.index}</span>
+                <span>{currentHero.caption}</span>
+              </div>
+            </div>
+
+            <div className="hero-companion-column">
+              <div className="hero-companion-card">
+                <div className="hero-companion-img">
+                  <ResponsiveImage
+                    src={currentHero.companion}
+                    alt={currentHero.companionLabel}
+                    objectFit="cover"
+                    objectPosition="center 22%"
+                    sizes="(max-width: 960px) 90vw, 420px"
+                  />
+                </div>
+                <span className="hero-companion-tag">{currentHero.companionLabel}</span>
+              </div>
+
+              <div className="hero-slide-switcher" role="tablist" aria-label="Featured highlights">
+                {HERO_SLIDES.map((slide, idx) => {
+                  const isActive = heroCycle.activeIndex === idx;
                   return (
                     <button
-                      key={spot.id}
+                      key={slide.id}
                       type="button"
-                      className={`anat-pin-btn ${isActive ? 'is-active' : ''}`}
-                      style={{ left: `${spot.coords.x}%`, top: `${spot.coords.y}%` }}
-                      onClick={() => anatomyCycle.selectIndex(idx)}
-                      aria-label={`Select ${spot.zone}: ${spot.procedure}`}
-                      aria-pressed={isActive}
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`hero-slide-tab ${isActive ? 'is-active' : ''}`}
+                      onClick={() => heroCycle.selectIndex(idx)}
                     >
-                      <span className="tabular-nums">{spot.index}</span>
-                      {isActive && <span className="anat-pin-ripple" aria-hidden="true" />}
+                      <span className="tabular-nums">{slide.index}</span>
+                      <span>{slide.label}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
+          </div>
 
-            <div className="anatomy-dynamic-stage">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentHotspot.id}
-                  className="anatomy-dynamic-inner"
-                  initial={{ opacity: 0, x: 24, scale: 0.97 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: -20, scale: 0.98 }}
-                  transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div className="anat-text-block">
-                    <div className="anat-zone-kicker">
-                      <span className="tabular-nums">{currentHotspot.index}</span>
-                      <span>·</span>
-                      <span>{currentHotspot.zone}</span>
-                      <span>·</span>
-                      <span className="anat-milestone-gold">{currentHotspot.milestone}</span>
-                    </div>
-                    <h3 className="anat-proc-title">{currentHotspot.procedure}</h3>
-                    <p className="anat-proc-summary">{currentHotspot.summary}</p>
-                  </div>
-
-                  <div className="anat-visual-pair">
-                    <div className="anat-matched-visual">
-                      <ResponsiveImage
-                        src={currentHotspot.image}
-                        alt={`${currentHotspot.procedure} illustration`}
-                        objectFit="contain"
-                        sizes="(max-width: 900px) 88vw, 420px"
-                      />
-                    </div>
-                    <div className="anat-inset-lab" aria-hidden="true">
-                      <ResponsiveImage
-                        src={DOCTOR.images.cathLab}
-                        alt=""
-                        objectFit="cover"
-                        sizes="180px"
-                      />
-                      <span>Medanta Cath Lab</span>
-                    </div>
-                  </div>
-
-                  <div className="anat-action-row">
-                    <Link to={`/treatments#${currentHotspot.id}`} className="btn-clinical btn-clinical--light">
-                      Inspect {currentHotspot.procedure.split(' ')[0]} →
-                    </Link>
-                    <span className="anat-device-note">{currentHotspot.device}</span>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+          <dl className="hero-editorial-ledger">
+            <div className="hero-ledger-cell">
+              <dt className="hero-ledger-val tabular-nums">30+</dt>
+              <dd className="hero-ledger-lbl">Years Clinical Leadership</dd>
             </div>
+            <div className="hero-ledger-cell">
+              <dt className="hero-ledger-val tabular-nums">100+</dt>
+              <dd className="hero-ledger-lbl">Scientific Papers</dd>
+            </div>
+            <div className="hero-ledger-cell">
+              <dt className="hero-ledger-val tabular-nums">1st in India</dt>
+              <dd className="hero-ledger-lbl">TAVI &amp; MitraClip Pioneer</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      {/* ── 2. INTERACTIVE CARDIAC ATLAS STAGE (SAPPHIRE CONTRAST, VISUAL DUO + DOSSIER BAR) ── */}
+      <section className="section home-anatomy-stage" id="anatomy" aria-label="Interactive Cardiac Anatomy">
+        <SectionBackground variant="valve-harmonics" theme="dark" focalX={0.5} focalY={0.48} />
+
+        <div className="container home-z1">
+          <div className="stage-header-center anat-section-header">
+            <div className="section-kicker section-kicker--light">Interactive Cardiac Atlas</div>
+            <SplitHeading
+              as="h2"
+              className="section-heading section-heading--light"
+              text="Target Zone & Catheter Therapy"
+            />
+            <p className="section-lead section-lead--light">
+              Select any cardiac zone below to inspect its matched catheter intervention.
+            </p>
           </div>
 
           <div className="anatomy-zone-rail" role="tablist" aria-label="Cardiac zones">
@@ -582,13 +477,97 @@ export default function Home() {
               );
             })}
           </div>
+
+          <div className="anatomy-visual-duo">
+            <div className="anatomy-diagram-stage">
+              <div className="anatomy-circle-backdrop" aria-hidden="true" />
+              <div className="anatomy-image-holder">
+                <ResponsiveImage
+                  src={DOCTOR.illustrations.anatomy}
+                  alt="Human cardiac anatomy illustration showing valves and coronary arteries"
+                  objectFit="cover"
+                  sizes="(max-width: 900px) 92vw, 480px"
+                />
+                {ANATOMY_HOTSPOTS.map((spot, idx) => {
+                  const isActive = anatomyCycle.activeIndex === idx;
+                  return (
+                    <button
+                      key={spot.id}
+                      type="button"
+                      className={`anat-pin-btn ${isActive ? 'is-active' : ''}`}
+                      style={{ left: `${spot.coords.x}%`, top: `${spot.coords.y}%` }}
+                      onClick={() => anatomyCycle.selectIndex(idx)}
+                      aria-label={`Select ${spot.zone}: ${spot.procedure}`}
+                      aria-pressed={isActive}
+                    >
+                      <span className="tabular-nums">{spot.index}</span>
+                      {isActive && <span className="anat-pin-ripple" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="anat-matched-frame">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentHotspot.id}
+                  className="anat-matched-visual"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.02 }}
+                  transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <ResponsiveImage
+                    src={currentHotspot.image}
+                    alt={`${currentHotspot.procedure} illustration`}
+                    objectFit="cover"
+                    sizes="(max-width: 900px) 92vw, 540px"
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="anat-matched-caption">
+                <span>{currentHotspot.procedure}</span>
+                <span>{currentHotspot.milestone}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="anatomy-dossier-bar">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentHotspot.id}
+                className="anatomy-dossier-inner"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.32 }}
+              >
+                <div className="anat-dossier-copy">
+                  <div className="anat-zone-kicker">
+                    <span className="tabular-nums">{currentHotspot.index}</span>
+                    <span>·</span>
+                    <span>{currentHotspot.zone}</span>
+                    <span>·</span>
+                    <span className="anat-milestone-gold">{currentHotspot.device}</span>
+                  </div>
+                  <h3 className="anat-proc-title">{currentHotspot.procedure}</h3>
+                  <p className="anat-proc-summary">{currentHotspot.summary}</p>
+                </div>
+
+                <Link to={`/treatments#${currentHotspot.id}`} className="btn-clinical btn-clinical--light">
+                  Inspect {currentHotspot.procedure.split(' ')[0]} →
+                </Link>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </section>
 
-      {/* ── 3. DEVICES GALLERY — LUMINOUS FLOW STAGE + 3-FRAME SPATIAL TRIPTYCH ── */}
+      {/* ── 3. DEVICES GALLERY — ASYMMETRIC ALTERNATING LARGE / COMPACT STAGE ── */}
       <section className="section home-devices-stage" aria-label="Medical Devices Showcase">
         <div className="devices-mint-band" aria-hidden="true" />
-        <SectionBackground variant="vascular-flow" theme="light" density={0.95} />
+        <SectionBackground variant="vascular-flow" theme="light" />
 
         <div className="container home-z1">
           <div className="stage-header-row dev-wide-header">
@@ -628,90 +607,115 @@ export default function Home() {
             })}
           </div>
 
-          <div className="dev-gallery-triptych">
-            <button
-              type="button"
-              className="dev-gallery-side dev-gallery-side-left"
-              onClick={deviceCycle.prev}
-              aria-label={`View previous device: ${DEVICES_SHOWCASE[(deviceCycle.activeIndex - 1 + DEVICES_SHOWCASE.length) % DEVICES_SHOWCASE.length].name}`}
-            >
-              <div className="dev-side-frame">
-                <ResponsiveImage
-                  src={DEVICES_SHOWCASE[(deviceCycle.activeIndex - 1 + DEVICES_SHOWCASE.length) % DEVICES_SHOWCASE.length].image}
-                  alt={DEVICES_SHOWCASE[(deviceCycle.activeIndex - 1 + DEVICES_SHOWCASE.length) % DEVICES_SHOWCASE.length].name}
-                  objectFit="contain"
-                  sizes="280px"
-                />
-              </div>
-              <span className="dev-side-caption">
-                ← {DEVICES_SHOWCASE[(deviceCycle.activeIndex - 1 + DEVICES_SHOWCASE.length) % DEVICES_SHOWCASE.length].name.split('(')[0].trim()}
-              </span>
-            </button>
+          <div className={`dev-asymmetric-stage ${isDevicesReversed ? 'is-reversed' : ''}`}>
+            {!isDevicesReversed ? (
+              <>
+                <div className="dev-primary-stage">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentDevice.id}
+                      className="dev-primary-visual"
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.36 }}
+                    >
+                      <ResponsiveImage
+                        src={currentDevice.image}
+                        alt={currentDevice.name}
+                        objectFit="cover"
+                        sizes="(max-width: 900px) 94vw, 720px"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
 
-            <div className="dev-gallery-primary">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentDevice.id}
-                  className="dev-primary-stage"
-                  initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.98, y: -8 }}
-                  transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                <button
+                  type="button"
+                  className="dev-secondary-preview"
+                  onClick={deviceCycle.next}
+                  aria-label={`View next device: ${nextDevice.name}`}
                 >
-                  <div className="dev-primary-visual">
+                  <div className="dev-secondary-visual">
                     <ResponsiveImage
-                      src={currentDevice.image}
-                      alt={currentDevice.name}
-                      objectFit="contain"
-                      sizes="(max-width: 900px) 92vw, 560px"
+                      src={nextDevice.image}
+                      alt={nextDevice.name}
+                      objectFit="cover"
+                      sizes="(max-width: 900px) 92vw, 380px"
                     />
                   </div>
-                  <div className="dev-primary-info">
-                    <div className="dev-info-meta">
-                      <span className="device-tag-mono">{currentDevice.tag}</span>
-                      <div className="device-arrow-pair">
-                        <button type="button" onClick={deviceCycle.prev} aria-label="Previous device" className="round-nav-btn">←</button>
-                        <button type="button" onClick={deviceCycle.next} aria-label="Next device" className="round-nav-btn">→</button>
-                      </div>
-                    </div>
-                    <h3>{currentDevice.name}</h3>
-                    <p>{currentDevice.benefit}</p>
+                  <div className="dev-secondary-bar">
+                    <span className="dev-side-caption">Next: {nextDevice.name.split('(')[0].trim()} →</span>
+                    <span className="dev-side-sub">{nextDevice.tag}</span>
                   </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="dev-secondary-preview"
+                  onClick={deviceCycle.next}
+                  aria-label={`View next device: ${nextDevice.name}`}
+                >
+                  <div className="dev-secondary-visual">
+                    <ResponsiveImage
+                      src={nextDevice.image}
+                      alt={nextDevice.name}
+                      objectFit="cover"
+                      sizes="(max-width: 900px) 92vw, 380px"
+                    />
+                  </div>
+                  <div className="dev-secondary-bar">
+                    <span className="dev-side-caption">Next: {nextDevice.name.split('(')[0].trim()} →</span>
+                    <span className="dev-side-sub">{nextDevice.tag}</span>
+                  </div>
+                </button>
 
-            <button
-              type="button"
-              className="dev-gallery-side dev-gallery-side-right"
-              onClick={deviceCycle.next}
-              aria-label={`View next device: ${nextDevice.name}`}
-            >
-              <div className="dev-side-frame">
-                <ResponsiveImage
-                  src={nextDevice.image}
-                  alt={nextDevice.name}
-                  objectFit="contain"
-                  sizes="280px"
-                />
-              </div>
-              <span className="dev-side-caption">
-                {nextDevice.name.split('(')[0].trim()} →
-              </span>
-              <span className="dev-side-sub">{thirdDevice.tag}</span>
-            </button>
+                <div className="dev-primary-stage">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentDevice.id}
+                      className="dev-primary-visual"
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.36 }}
+                    >
+                      <ResponsiveImage
+                        src={currentDevice.image}
+                        alt={currentDevice.name}
+                        objectFit="cover"
+                        sizes="(max-width: 900px) 94vw, 720px"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="dev-spec-bar">
+            <div className="dev-spec-copy">
+              <span className="device-tag-mono">{currentDevice.tag}</span>
+              <h3>{currentDevice.name}</h3>
+              <p>{currentDevice.benefit}</p>
+            </div>
+            <div className="device-arrow-pair">
+              <button type="button" onClick={deviceCycle.prev} aria-label="Previous device" className="round-nav-btn">←</button>
+              <button type="button" onClick={deviceCycle.next} aria-label="Next device" className="round-nav-btn">→</button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── 4. PADMA SHRI & HERITAGE — 4-CORNER PARTICLE CONVERGENCE MOSAIC ── */}
+      {/* ── 4. PADMA SHRI & HERITAGE — REVERSING 4-PHOTO ASYMMETRIC EXHIBITION ── */}
       <section className="section home-legacy-stage" aria-label="National Honors and Heritage">
         <SectionBackground
-          variant="cardiac-particles"
+          variant="cardiac-chamber"
           theme="light"
-          focalX={0.45}
-          focalY={0.44}
-          density={0.9}
+          focalX={0.48}
+          focalY={0.46}
         />
 
         <div className="container home-z1">
@@ -745,7 +749,8 @@ export default function Home() {
                       src={scene.image}
                       alt={scene.caption}
                       objectFit="cover"
-                      sizes="(max-width: 768px) 92vw, 38vw"
+                      objectPosition="center 22%"
+                      sizes="(max-width: 768px) 92vw, 48vw"
                     />
                   </div>
                   <div className="collage-tile-overlay">
@@ -786,14 +791,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 5. CLINICAL CINEMA — ATMOSPHERIC VIDEO-MOTION THEATER + FILMSTRIP ── */}
+      {/* ── 5. CLINICAL CINEMA — TALL 16:9 PLAYER + ALTERNATING ASYMMETRIC FILMSTRIP ── */}
       <section className="section home-cinema-stage" aria-label="Featured Videos">
         <SectionBackground
           variant="cine-reel"
           theme="dark"
           backdropImage="/images/doctor/dr-praveen-cath-lab.webp"
-          focalX={0.35}
-          focalY={0.45}
+          focalX={0.5}
+          focalY={0.44}
         />
 
         <div className="container home-z1">
@@ -815,9 +820,8 @@ export default function Home() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentVideo.id}
-                className="cinema-theater-grid"
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.34 }}
               >
@@ -838,21 +842,23 @@ export default function Home() {
                     src={currentVideo.thumbnail}
                     alt={currentVideo.title}
                     objectFit="cover"
-                    sizes="(max-width: 900px) 92vw, 720px"
+                    sizes="(max-width: 960px) 94vw, 960px"
                   />
                   <div className="cinema-play-circle" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                    <svg width="26" height="26" viewBox="0 0 20 20" fill="currentColor">
                       <path d="M6.5 4.5v11l9-5.5-9-5.5z" />
                     </svg>
                   </div>
                 </div>
 
-                <div className="cinema-theater-meta">
-                  <span className="cinema-cat-text">
-                    {currentVideo.category} · <span className="tabular-nums">{currentVideo.duration}</span>
-                  </span>
-                  <h3>{currentVideo.title}</h3>
-                  <p>{currentVideo.description}</p>
+                <div className="cinema-theater-bar">
+                  <div className="cinema-theater-meta">
+                    <span className="cinema-cat-text">
+                      {currentVideo.category} · <span className="tabular-nums">{currentVideo.duration}</span>
+                    </span>
+                    <h3>{currentVideo.title}</h3>
+                    <p>{currentVideo.description}</p>
+                  </div>
                   <div className="cinema-links-group">
                     <button
                       type="button"
@@ -911,18 +917,17 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 6. CONSULTATION RIBBON WITH SCRUBBED ECG HANDOFF ── */}
+      {/* ── 6. CONSULTATION CLOSING STAGE ── */}
       <section className="home-consult-ribbon" aria-label="Book Appointment">
         <HeartAnimation variant="ecg" />
 
         <div className="container home-z1">
-          <div className="consult-ribbon-flex">
-            <div className="consult-ribbon-copy">
-              <h2>Consult Dr. Praveen Chandra at Medanta</h2>
-              <p className="tabular-nums">
-                Sector 38, Gurugram · <a href={`tel:${CONTACT_INFO.phones[0]}`}>{CONTACT_INFO.phones[0]}</a> · <a href={`tel:${CONTACT_INFO.phones[1]}`}>{CONTACT_INFO.phones[1]}</a> · Emergency 1068
-              </p>
-            </div>
+          <div className="consult-ribbon-center">
+            <span className="section-kicker section-kicker--light">Medanta – The Medicity · Gurugram</span>
+            <h2>Consult Dr. Praveen Chandra at Medanta</h2>
+            <p className="tabular-nums">
+              Sector 38, Gurugram · <a href={`tel:${CONTACT_INFO.phones[0]}`}>{CONTACT_INFO.phones[0]}</a> · <a href={`tel:${CONTACT_INFO.phones[1]}`}>{CONTACT_INFO.phones[1]}</a> · Emergency 1068
+            </p>
             <div className="consult-ribbon-actions">
               <AppointmentButton variant="white" size="lg" label="Book Appointment" />
               <Link to="/contact" className="btn-clinical btn-clinical--light">

@@ -1,115 +1,50 @@
-/* About.css – Split Monograph Hero, Vascular Career Triptych, Orbital Academic Heritage & Dual-Visual Milestones */
+/* About.css – Tall Archival Portrait Hero, Expanding Career Triptych, KGMC Monograph & Alternating Dual-Plate Stage */
 
 .abt-z1 {
   position: relative;
   z-index: 2;
 }
 
+.about-stage-center {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.about-stage-center .section-kicker {
+  justify-content: center;
+}
+
+.about-stage-center .section-lead {
+  margin: 0 auto;
+}
+
 .about-stage-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 2rem;
-  margin-bottom: 1.75rem;
+  gap: 1.5rem;
+  margin-bottom: clamp(1.5rem, 2.8vw, 2.25rem);
   flex-wrap: wrap;
 }
 
-/* ── 1. ASYMMETRIC EDITORIAL MONOGRAPH HERO ── */
+/* ── 1. ARCHIVAL PORTRAIT MONOGRAPH HERO (NON-SPLIT) ── */
 .about-hero-stage {
   position: relative;
-  background: linear-gradient(155deg, #ffffff 0%, #f1f8fd 60%, #e4f1fb 100%);
-  padding: clamp(34px, 4.5vw, 58px) 0 clamp(42px, 5vw, 66px);
+  background: linear-gradient(168deg, #ffffff 0%, #f1f8fd 58%, #e4f1fb 100%);
+  padding: clamp(38px, 5vw, 68px) 0 clamp(56px, 6.5vw, 88px);
   overflow: clip;
   border-bottom: 1px solid var(--border-hairline);
 }
 
-.about-hero-teal-accent {
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 34%;
-  background: linear-gradient(155deg, #094d7a 0%, #0b6b78 100%);
-  clip-path: polygon(0 0, 100% 0, 74% 100%, 0 100%);
-  z-index: 0;
-}
-
-.about-hero-grid {
-  display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: clamp(2rem, 4.5vw, 4rem);
-  align-items: center;
-}
-
-.about-hero-media-col {
-  position: relative;
-}
-
-.about-portrait-frame {
-  position: relative;
-  border-radius: 22px;
-  overflow: hidden;
-  background: #082942;
-  border: 2px solid #ffffff;
-  box-shadow: 0 24px 54px rgba(5, 34, 58, 0.24);
-}
-
-.about-portrait-frame .resp-img-wrap {
-  height: clamp(340px, 44vh, 450px);
-}
-
-.about-portrait-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1.15rem;
-  background: #ffffff;
-  border-top: 1px solid var(--border-hairline);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ink-primary);
-}
-
-.about-portrait-caption span:first-child {
-  font-family: var(--font-mono);
-  color: var(--accent-gold);
-  font-weight: 700;
-}
-
-.about-podium-inset {
-  position: absolute;
-  right: -24px;
-  bottom: 58px;
-  width: 152px;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #ffffff;
-  border: 2px solid #ffffff;
-  box-shadow: 0 16px 34px rgba(9, 34, 58, 0.22);
-  z-index: 3;
-}
-
-.about-podium-img {
-  height: 96px;
-}
-
-.about-podium-inset span {
-  display: block;
-  padding: 0.4rem 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  font-weight: 700;
-  color: var(--accent-blue);
+.about-hero-masthead {
   text-align: center;
-  background: #ffffff;
-}
-
-.about-hero-copy-col {
+  max-width: 820px;
+  margin: 0 auto clamp(1.85rem, 3.2vw, 2.6rem);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.9rem;
+  align-items: center;
+  gap: 0.7rem;
 }
 
 .about-hero-kicker {
@@ -132,7 +67,7 @@
 }
 
 .about-display-title {
-  font-size: clamp(2.5rem, 4.4vw, 3.8rem);
+  font-size: clamp(2.5rem, 4.5vw, 3.85rem);
   letter-spacing: -0.028em;
   color: var(--ink-primary);
   line-height: 1.04;
@@ -147,42 +82,114 @@
 .about-short-bio {
   font-size: 0.98rem;
   color: var(--ink-body);
-  line-height: 1.62;
-  max-width: 54ch;
-}
-
-.about-credentials-ledger {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  padding: 1rem 0;
-  border-top: 1px solid var(--border-strong);
-  border-bottom: 1px solid var(--border-strong);
-  margin: 0.25rem 0;
-}
-
-.about-credential-cell dt {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-muted);
-  margin-bottom: 0.2rem;
-}
-
-.about-credential-cell dd {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--ink-primary);
+  line-height: 1.6;
+  max-width: 58ch;
 }
 
 .about-hero-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.85rem;
   flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+/* Asymmetric Visual Exhibition: Tall Vertical Portrait + Podium Inset (No empty boxes!) */
+.about-portrait-exhibition {
+  max-width: 960px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: clamp(1.2rem, 2.8vw, 2.25rem);
+  align-items: center;
+}
+
+.about-portrait-frame {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #082942;
+  border: 2px solid #ffffff;
+  box-shadow: 0 24px 54px rgba(5, 34, 58, 0.22);
+}
+
+.about-portrait-img {
+  height: clamp(410px, 54vh, 520px);
+  width: 100%;
+}
+
+.about-portrait-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.15rem;
+  background: #ffffff;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.about-portrait-caption span:first-child {
+  font-family: var(--font-mono);
+  color: var(--accent-gold);
+  font-weight: 700;
+}
+
+.about-podium-frame {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #082942;
+  border: 2px solid #ffffff;
+  box-shadow: var(--shadow-lift);
+}
+
+.about-podium-img {
+  height: clamp(320px, 42vh, 410px);
+  width: 100%;
+}
+
+.about-podium-caption {
+  padding: 0.85rem 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-blue);
+  background: #ffffff;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.about-credentials-ledger {
+  max-width: 960px;
+  margin: clamp(1.75rem, 3vw, 2.35rem) auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border-strong);
+  text-align: center;
+}
+
+.about-credential-cell dt {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 0.22rem;
+}
+
+.about-credential-cell dd {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
 /* ── 2. CAREER TRIPTYCH STAGE (MINT-AZURE CONTRAST) ── */
@@ -195,7 +202,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.4rem;
 }
 
 .career-era-tab {
@@ -236,24 +243,24 @@
 
 .career-triptych-row {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: 1.15rem;
+  margin-bottom: 1.45rem;
 }
 
 .career-triptych-card {
   position: relative;
-  flex: 1;
-  height: clamp(230px, 32vh, 330px);
-  border-radius: 20px;
+  flex: 0.9;
+  height: clamp(320px, 42vh, 420px);
+  border-radius: 22px;
   overflow: hidden;
   border: 1.5px solid var(--border-hairline);
-  background: #ffffff;
+  background: #082942;
   box-shadow: var(--shadow-card);
-  transition: flex 420ms var(--ease-out-expo), border-color 220ms ease, box-shadow 220ms ease;
+  transition: flex 440ms var(--ease-out-expo), border-color 220ms ease, box-shadow 220ms ease;
 }
 
 .career-triptych-card.is-focused {
-  flex: 2.15;
+  flex: 2.35;
   border-color: var(--accent-blue);
   box-shadow: var(--shadow-lift);
 }
@@ -268,8 +275,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 1.75rem 1rem 0.75rem;
-  background: linear-gradient(180deg, transparent 0%, rgba(9, 34, 58, 0.88) 100%);
+  padding: 2.2rem 1.15rem 0.9rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(9, 34, 58, 0.9) 100%);
   color: #ffffff;
   text-align: left;
 }
@@ -283,7 +290,7 @@
 
 .career-triptych-overlay h4 {
   color: #ffffff;
-  font-size: 1rem;
+  font-size: 1.05rem;
 }
 
 .career-era-detail-bar {
@@ -328,68 +335,73 @@
   line-height: 1.6;
 }
 
-/* ── 3. KGMC QUALIFICATIONS & FELLOWSHIPS (SAPPHIRE STAGE) ── */
+/* ── 3. KGMC QUALIFICATIONS & GLOBAL FELLOWSHIPS (CENTERED SAPPHIRE MONOGRAPH) ── */
 .about-academic-stage {
   background: var(--stage-gradient);
   color: #ffffff;
 }
 
-.acad-split-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(2rem, 4vw, 3.75rem);
-  align-items: center;
+.acad-vertical-stack {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
 }
 
 .acad-rows-list {
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
 }
 
 .acad-degree-row {
   display: grid;
-  grid-template-columns: 74px 1fr;
-  gap: 1rem;
-  padding: 0.95rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  grid-template-columns: 90px 1fr;
+  gap: 1.25rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
   align-items: baseline;
 }
 
 .acad-year-mono {
   font-family: var(--font-mono);
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--accent-gold-light);
 }
 
 .acad-degree-row h4 {
   color: #ffffff;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   margin-bottom: 0.2rem;
 }
 
 .acad-degree-row p {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.88);
 }
 
-.acad-fellow-col {
-  padding-left: clamp(0rem, 2vw, 1.5rem);
-  border-left: 1px solid rgba(255, 255, 255, 0.2);
+.acad-fellow-panel {
+  border-radius: 22px;
+  background: rgba(5, 34, 58, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: clamp(1.35rem, 3vw, 2rem);
+  backdrop-filter: blur(8px);
 }
 
 .fellow-selector-bar {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
+  justify-content: center;
 }
 
 .fellow-tab-btn {
-  padding: 0.5rem 0.9rem;
+  padding: 0.55rem 1.05rem;
   border-radius: var(--radius-md);
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.3);
   background: rgba(255, 255, 255, 0.08);
   transition: all 180ms ease;
@@ -402,7 +414,9 @@
 }
 
 .fellow-spotlight-body {
-  min-height: 215px;
+  text-align: center;
+  max-width: 64ch;
+  margin: 0 auto;
 }
 
 .fellow-region-mono {
@@ -416,7 +430,7 @@
 
 .fellow-big-code {
   font-family: var(--font-heading);
-  font-size: clamp(2.4rem, 4vw, 3.25rem);
+  font-size: clamp(2.5rem, 4.2vw, 3.4rem);
   font-weight: 600;
   color: #ffffff;
   line-height: 1;
@@ -425,20 +439,19 @@
 
 .fellow-spotlight-body h3 {
   color: #ffffff;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   margin-bottom: 0.45rem;
 }
 
 .fellow-spotlight-body p {
   color: rgba(255, 255, 255, 0.9);
-  font-size: 0.95rem;
-  line-height: 1.6;
+  font-size: 0.96rem;
+  line-height: 1.58;
 }
 
-/* ── 4. HONORS & MILESTONES DUAL-VISUAL STAGE (WARM CLINICAL STONE) ── */
+/* ── 4. HONORS & MILESTONES ALTERNATING DUAL-PLATE EXHIBITION (WARM STONE) ── */
 .about-ledger-stage {
   background: var(--stage-warm-stone);
-  padding: clamp(48px, 6vw, 80px) 0;
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -449,7 +462,7 @@
 }
 
 .ledger-filter-tab {
-  padding: 0.5rem 1rem;
+  padding: 0.55rem 1.05rem;
   border-radius: var(--radius-md);
   font-size: 0.84rem;
   font-weight: 700;
@@ -463,111 +476,46 @@
   background: var(--accent-blue);
   color: #ffffff;
   border-color: var(--accent-blue);
-  box-shadow: 0 4px 12px rgba(0, 91, 148, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 91, 148, 0.16);
 }
 
-.ledger-interactive-grid {
+.ledger-dual-exhibition {
   display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 1.75rem;
-  align-items: start;
-}
-
-.ledger-list-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.ledger-select-row {
-  padding: 0.95rem 1.2rem;
-  border-radius: 12px;
-  text-align: left;
-  width: 100%;
-  background: #ffffff;
-  border: 1px solid var(--border-hairline);
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-
-.ledger-select-row:hover,
-.ledger-select-row.is-active {
-  background: #f8fbfe;
-  border-color: var(--accent-blue);
-  transform: translateX(4px);
-  box-shadow: 0 8px 24px rgba(0, 91, 148, 0.08);
-}
-
-.ledger-row-top {
-  display: flex;
+  grid-template-columns: 1.42fr 0.88fr;
+  gap: 1.35rem;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.3rem;
+  margin-bottom: 1.35rem;
 }
 
-.ledger-row-year {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--accent-blue);
-}
-
-.ledger-row-cat {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent-teal);
-}
-
-.ledger-select-row h4 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ink-primary);
-  margin: 0.2rem 0;
-  line-height: 1.35;
-}
-
-.ledger-item-summary {
-  font-size: 0.82rem;
-  color: var(--ink-muted);
-  line-height: 1.48;
-  margin: 0;
-}
-
-.ledger-spotlight-stage {
-  border-radius: 22px;
-  background: #ffffff;
-  border: 1px solid var(--border-strong);
-  overflow: hidden;
-  box-shadow: var(--shadow-lift);
-  padding: 1.15rem;
-}
-
-.ledger-visual-pair {
-  display: grid;
-  grid-template-columns: 1.55fr 0.75fr;
-  gap: 0.85rem;
-  margin-bottom: 1.1rem;
+.ledger-dual-exhibition.is-reversed {
+  grid-template-columns: 0.88fr 1.42fr;
 }
 
 .ledger-stage-visual {
-  height: clamp(210px, 28vh, 275px);
-  border-radius: 16px;
+  height: clamp(320px, 42vh, 420px);
+  border-radius: 22px;
   overflow: hidden;
-  background: #f4f8fc;
-  border: 1px solid var(--border-hairline);
-  padding: 0.65rem;
+  background: #082942;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lift);
 }
 
 .ledger-companion-visual {
-  height: clamp(210px, 28vh, 275px);
-  border-radius: 16px;
+  height: clamp(250px, 33vh, 330px);
+  border-radius: 20px;
   overflow: hidden;
-  border: 1px solid var(--border-hairline);
+  background: #082942;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
 }
 
-.ledger-stage-copy {
-  padding: 0.35rem 0.25rem;
+.ledger-active-dossier {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 1.25rem 1.55rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-card);
 }
 
 .ledger-stage-meta {
@@ -576,20 +524,70 @@
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--accent-blue);
+  margin-bottom: 0.25rem;
+}
+
+.ledger-active-dossier h3 {
+  font-size: 1.3rem;
+  color: var(--ink-primary);
   margin-bottom: 0.3rem;
 }
 
-.ledger-stage-copy h3 {
-  font-size: 1.28rem;
-  color: var(--ink-primary);
-  line-height: 1.3;
-  margin-bottom: 0.4rem;
-}
-
-.ledger-stage-copy p {
-  font-size: 0.92rem;
+.ledger-active-dossier p {
+  font-size: 0.94rem;
   color: var(--ink-body);
   line-height: 1.55;
+}
+
+.ledger-selector-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.8rem;
+}
+
+.ledger-select-card {
+  padding: 0.95rem 1.15rem;
+  border-radius: 14px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid var(--border-hairline);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.ledger-select-card:hover,
+.ledger-select-card.is-active {
+  background: #f8fbfe;
+  border-color: var(--accent-blue);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.ledger-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.28rem;
+}
+
+.ledger-row-year {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-blue);
+}
+
+.ledger-row-cat {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent-teal);
+}
+
+.ledger-select-card h4 {
+  font-size: 0.94rem;
+  color: var(--ink-primary);
+  line-height: 1.35;
 }
 
 /* ── 5. CTA RIBBON ── */
@@ -598,47 +596,42 @@
   overflow: clip;
   background: var(--stage-gradient);
   color: #ffffff;
-  padding: clamp(36px, 4.5vw, 54px) 0;
+  padding: clamp(64px, 7.5vw, 102px) 0;
 }
 
-.about-cta-flex {
+.about-cta-center {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
+  gap: 1.05rem;
 }
 
-.about-cta-flex h2 {
+.about-cta-center h2 {
   color: #ffffff;
-  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
-  margin-bottom: 0.2rem;
+  font-size: clamp(1.85rem, 3.4vw, 2.75rem);
 }
 
-.about-cta-flex p {
+.about-cta-center p {
   color: rgba(255, 255, 255, 0.9);
-  font-size: 0.93rem;
+  font-size: 0.98rem;
 }
 
 .about-cta-actions {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.8rem;
   flex-wrap: wrap;
+  justify-content: center;
 }
 
 @media (max-width: 960px) {
-  .about-hero-teal-accent {
-    display: none;
-  }
-  .about-hero-grid,
-  .acad-split-grid,
-  .ledger-interactive-grid,
+  .about-portrait-exhibition,
+  .ledger-dual-exhibition,
+  .ledger-dual-exhibition.is-reversed,
   .career-era-copy-wide {
     grid-template-columns: 1fr;
-  }
-  .about-podium-inset {
-    right: 12px;
-    bottom: 58px;
   }
   .career-era-tabs-row {
     grid-template-columns: 1fr;
@@ -647,27 +640,16 @@
     flex-direction: column;
   }
   .career-triptych-card {
-    height: 200px;
+    height: 240px;
   }
   .career-triptych-card.is-focused {
     flex: auto;
-    height: 250px;
-  }
-  .acad-fellow-col {
-    padding-left: 0;
-    padding-top: 1.5rem;
-    border-left: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    height: 300px;
   }
 }
 
 @media (max-width: 640px) {
-  .about-podium-inset,
-  .ledger-companion-visual {
-    display: none;
-  }
-  .about-credentials-ledger,
-  .ledger-visual-pair {
+  .about-credentials-ledger {
     grid-template-columns: 1fr;
   }
 }
