@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CONTACT_INFO, FELLOWSHIPS } from '../../data/doctorData';
 import './Footer.css';
+import { refreshScrollTriggers } from '../../hooks/useScrollAnimation';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,27 +29,30 @@ const TREATMENT_LINKS = [
 
 const CURRENT_YEAR = new Date().getFullYear();
 
+let footerCtxRef = { current: null };
+
 export default function Footer() {
   const footerRef = useRef(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.__PROGRESSIVE_REVEAL__) return;
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // 1. Scrubbed architectural rise as the footer enters viewport from bottom
+        // 0. Set initial hidden state for all footer elements so they don't flash visible before ScrollTrigger
+        gsap.set('.footer-wordmark, .footer-role-line, .footer-bio-brief, .footer-fellowship-item, .footer-col-heading, .footer-link-item, .footer-contact-row, .footer-divider-rule, .footer-legal, .footer-disclaimer', { opacity: 0, y: 20 });
+
+        // 1. Footer overlap — emerge from below and rise over the last section as it enters viewport
         gsap.fromTo(
-          '.footer-rise-wrap',
-          { y: 44, scale: 0.985 },
+          '.site-footer',
+          { y: 50 },
           {
-            y: 0,
-            scale: 1,
+            y: -30,
             ease: 'none',
             scrollTrigger: {
               trigger: '.site-footer',
               start: 'top 100%',
-              end: 'top 64%',
-              scrub: 0.65,
+              end: 'top 30%',
+              scrub: 0.5,
             },
           }
         );
@@ -71,8 +75,7 @@ export default function Footer() {
         );
 
         // 3. Individual staggered wave animation for EVERY element in the footer.
-        //    Reversible + replayable so it never permanently hides content and re-runs
-        //    whenever the footer is revisited.
+        //    Reversible + replayable so it re-runs whenever the footer is revisited.
         const itemsTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.site-footer',
@@ -144,7 +147,13 @@ export default function Footer() {
             0.48
           );
       }, footerRef);
-      return () => ctx.revert();
+
+      footerCtxRef.current = ctx;
+      const timer = setTimeout(() => refreshScrollTriggers(), 150);
+      return () => {
+        clearTimeout(timer);
+        ctx.revert();
+      };
     });
     return () => mm.revert();
   }, []);

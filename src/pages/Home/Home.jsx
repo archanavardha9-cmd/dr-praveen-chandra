@@ -369,7 +369,12 @@ export default function Home() {
           .to('.consult-ribbon-flex', { scale: 0.91, y: -24, opacity: 0.32, duration: 0.28 }, 0.72);
       }, homeRef);
 
-      return () => ctx.revert();
+      // Refresh triggers after layout settles so hero ScrollTriggers calculate correct positions
+      const timer = setTimeout(() => ScrollTrigger.refresh(), 150);
+      return () => {
+        clearTimeout(timer);
+        ctx.revert();
+      };
     });
 
     return () => mm.revert();

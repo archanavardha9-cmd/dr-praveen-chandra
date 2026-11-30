@@ -79,7 +79,7 @@ export default function Contact() {
           )
           .fromTo('.cnt-main-lead', { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }, 0.45)
           .fromTo('.cnt-hero-center-actions > *', { scale: 0.86, y: 16, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.55, stagger: 0.1, ease: 'back.out(1.5)' }, 0.55)
-          .fromTo('.cnt-quick-facts > div', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: 'power3.out' }, 0.65);
+          .fromTo('.cnt-fact-box', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: 'power3.out' }, 0.65);
 
         gsap.to('.cnt-hero-bg img', {
           scale: 1.02,
@@ -98,7 +98,7 @@ export default function Contact() {
           .to('.cnt-main-title .split-word-inner', { opacity: 0, yPercent: -60, duration: 0.6, stagger: 0.03 }, 0.05)
           .to('.cnt-main-lead', { opacity: 0, y: -30, duration: 0.5 }, 0.1)
           .to('.cnt-hero-center-actions > *', { opacity: 0, y: -30, duration: 0.4, stagger: 0.06 }, 0.15)
-          .to('.cnt-quick-facts > div', { opacity: 0, y: -30, duration: 0.4, stagger: 0.05 }, 0.2);
+          .to('.cnt-fact-box', { opacity: 0, y: -30, duration: 0.4, stagger: 0.05 }, 0.2);
 
         ScrollTrigger.create({
           trigger: '.cnt-hero-stage',
@@ -194,7 +194,11 @@ export default function Contact() {
           .to('.cnt-emergency-flex', { scale: 0.9, y: -24, opacity: 0.32, duration: 0.28 }, 0.72);
       }, pageRef);
 
-      return () => ctx.revert();
+      const timer = setTimeout(() => ScrollTrigger.refresh(), 150);
+      return () => {
+        clearTimeout(timer);
+        ctx.revert();
+      };
     });
 
     return () => mm.revert();
@@ -210,6 +214,7 @@ export default function Contact() {
             alt="Dr. Praveen Chandra consulting patient"
             priority
             objectFit="cover"
+            objectPosition="center 35%"
             sizes="100vw"
           />
         </div>
@@ -231,20 +236,20 @@ export default function Contact() {
               </a>
             </div>
             <dl className="cnt-quick-facts">
-              <div className="cnt-fact-block">
+              <div className="cnt-fact-box">
                 <dt>Direct OPD Lines</dt>
                 <dd className="tabular-nums">
                   <a href={`tel:${CONTACT_INFO.phones[0]}`}>{CONTACT_INFO.phones[0]}</a> ·{' '}
                   <a href={`tel:${CONTACT_INFO.phones[1]}`}>{CONTACT_INFO.phones[1]}</a>
                 </dd>
               </div>
-              <div className="cnt-fact-block">
+              <div className="cnt-fact-box">
                 <dt>Clinical Email</dt>
                 <dd>
                   <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
                 </dd>
               </div>
-              <div className="cnt-fact-block">
+              <div className="cnt-fact-box">
                 <dt>24/7 Cardiac Emergency</dt>
                 <dd className="tabular-nums">
                   Medanta Helpline {CONTACT_INFO.emergencyLine} · Board {CONTACT_INFO.hospitalBoard}
@@ -366,23 +371,14 @@ export default function Contact() {
             </div>
 
             <div className="cnt-intl-col">
-              <div className="cnt-intl-visual-pair">
-                <div className="cnt-intl-visual-main">
-                  <ResponsiveImage
-                    src="/images/medical/medanta-gurugram-facility.webp"
-                    alt="Medanta – The Medicity Heart Institute Campus, Gurugram"
-                    objectFit="cover"
-                    sizes="(max-width: 960px) 92vw, 520px"
-                  />
-                </div>
-                <div className="cnt-intl-visual-inset">
-                  <ResponsiveImage
-                    src="/images/illustrations/hospital-atrium-concept.webp"
-                    alt="Modern cardiology wing atrium and patient welcome lounge"
-                    objectFit="cover"
-                    sizes="240px"
-                  />
-                </div>
+              <div className="cnt-intl-visual-main">
+                <ResponsiveImage
+                  src="/images/medical/medanta-gurugram-facility.webp"
+                  alt="Medanta – The Medicity Heart Institute Campus, Gurugram"
+                  objectFit="cover"
+                  objectPosition="center"
+                  sizes="(max-width: 960px) 92vw, 520px"
+                />
               </div>
 
               <div className="cnt-intl-body">

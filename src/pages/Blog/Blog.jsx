@@ -210,15 +210,15 @@ export default function Blog() {
               Over 50 clinical articles and procedure guides authored by Padma Shri Dr. Praveen Chandra — covering TAVI aortic valves, MitraClip repair, Intravascular Lithotripsy (IVL), and acute cardiac care at Medanta – The Medicity.
             </p>
             <div className="blog-hero-stats">
-              <div className="blog-stat-item">
+              <div className="blog-stat-box">
                 <span className="blog-stat-num">{BLOG_POSTS.length}+</span>
                 <span className="blog-stat-lbl">Full Articles</span>
               </div>
-              <div className="blog-stat-item">
+              <div className="blog-stat-box">
                 <span className="blog-stat-num">30+ Yrs</span>
                 <span className="blog-stat-lbl">Clinical Insight</span>
               </div>
-              <div className="blog-stat-item">
+              <div className="blog-stat-box">
                 <span className="blog-stat-num">100%</span>
                 <span className="blog-stat-lbl">Original Text</span>
               </div>

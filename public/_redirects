@@ -1,0 +1,13 @@
+# Single Page App fallback - serve index.html for all client-side routes
+# This prevents 404 errors on direct URL access, reload, and browser back/forward
+/*    /index.html   200
+
+# Explicit route fallbacks (ensures these work on all platforms)
+/about    /index.html   200
+/treatments    /index.html   200
+/media    /index.html   200
+/blog    /index.html   200
+/contact    /index.html   200
+
+# Blog detail routes
+/blog/*    /index.html   200

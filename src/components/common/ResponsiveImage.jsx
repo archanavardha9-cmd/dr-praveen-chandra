@@ -15,6 +15,7 @@ export default function ResponsiveImage({
   height,
   aspectRatio,
   objectFit = 'contain',
+  objectPosition = 'center',
   style,
   imgStyle,
   onClick,
@@ -67,6 +68,7 @@ export default function ResponsiveImage({
           className={`resp-img ${imgClassName}`.trim()}
           style={{
             objectFit,
+            objectPosition,
             ...imgStyle,
           }}
         />

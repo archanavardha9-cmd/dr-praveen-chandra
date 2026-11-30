@@ -246,7 +246,7 @@ export default function About() {
                   alt="Dr. Praveen Chandra — Chairman, Interventional Cardiology at Medanta"
                   priority
                   objectFit="cover"
-                  objectPosition="center 55%"
+                  objectPosition="center 35%"
                   sizes="(max-width: 600px) 80vw, 400px"
                 />
               </div>

@@ -64,7 +64,7 @@ function AppContent() {
     <>
       <ScrollToTop />
       <Navbar />
-      <main style={{ paddingTop: 'var(--header-height)' }}>
+      <main style={{ paddingTop: 'var(--header-height)', paddingBottom: '120px' }}>
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Home />} />

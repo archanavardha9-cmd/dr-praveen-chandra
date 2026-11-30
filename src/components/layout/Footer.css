@@ -7,6 +7,12 @@
   padding: 3.75rem 0 2.25rem;
   color: var(--ink-body);
   overflow: hidden;
+  z-index: 20;
+}
+
+.footer-overlap-spacer {
+  display: block;
+  height: 60px;
 }
 
 .footer-top-accent {

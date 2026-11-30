@@ -246,6 +246,7 @@ export default function Media() {
             alt={currentHeroVideo.title}
             priority
             objectFit="cover"
+            objectPosition="center 35%"
             sizes="100vw"
           />
         </div>
