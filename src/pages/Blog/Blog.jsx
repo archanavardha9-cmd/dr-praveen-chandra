@@ -10,9 +10,9 @@ import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import {
   animateProgressiveHeader,
   applyScrollColorShift,
-  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
+import { applySectionReveal } from '../../hooks/useSectionReveal';
 import { BLOG_POSTS } from '../../data/blogData';
 import { CONTACT_INFO, DOCTOR } from '../../data/doctorData';
 import './Blog.css';
@@ -96,21 +96,7 @@ export default function Blog() {
           toGradient: 'linear-gradient(180deg, #eef6fd 0%, #eaf6f3 100%)',
         });
 
-        const featTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.blog-featured-stage',
-            start: 'top 92%',
-            end: 'top 24%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        featTl
-          .fromTo('.blog-filter-tab', { y: 18, scale: 0.93, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, stagger: 0.03 }, 0)
-          .fromTo('.blog-lead-media', { x: -38, scale: 1.07, opacity: 0.35 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.06)
-          .fromTo('.blog-lead-companion', { x: 38, scale: 0.86, opacity: 0.3 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.1)
-          .fromTo('.blog-lead-bar', { y: 26, opacity: 0.3 }, { y: 0, opacity: 1, duration: 0.38 }, 0.22);
+        applySectionReveal(featSec, { enterFrom: 'up', stagger: 0.06 });
 
         // ── 3. CONSULTATION CTA STAGE ──
         const ctaSec = scopeEl.querySelector('.blog-cta-ribbon');
@@ -118,34 +104,8 @@ export default function Blog() {
           fromGradient: 'linear-gradient(135deg, #094d7a 0%, #0a6394 55%, #0b6e80 100%)',
           toGradient: 'linear-gradient(135deg, #06395c 0%, #0a5875 55%, #0c787a 100%)',
         });
+        applySectionReveal(ctaSec, { enterFrom: 'up', stagger: 0.05 });
 
-        const ctaTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.blog-cta-ribbon',
-            start: 'top 94%',
-            end: 'top 42%',
-            scrub: 0.45,
-            invalidateOnRefresh: true,
-          },
-        });
-        ctaTl.fromTo(
-          '.blog-cta-center > *',
-          { y: 26, scale: 0.96, opacity: 0.28 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
-          0
-        );
-
-        // ── Individual entry-reveal animations for featured + CTA sections ──
-        animateSectionContent(scopeEl.querySelector('.blog-featured-stage'), {
-          selectors: '.blog-filter-tab, .blog-lead-visual-duo, .blog-lead-bar, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.blog-cta-ribbon'), {
-          selectors: '.section-kicker, h2, p, .btn-clinical',
-          stagger: 0.05,
-          fromY: 25,
-        });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
@@ -200,11 +160,9 @@ export default function Blog() {
           );
         }
 
-        // ── Individual entry-reveal animations for listing section ──
-        animateSectionContent(scopeEl.querySelector('.blog-listing-stage'), {
-          selectors: '.section-kicker, .section-heading, .blog-dir-head > *, .blog-compact-card, .pagination-btn, .pagination-num',
+        applySectionReveal(scopeEl.querySelector('.blog-listing-stage'), {
+          enterFrom: 'up',
           stagger: 0.06,
-          fromY: 30,
         });
       }, scopeEl);
 

@@ -13,9 +13,9 @@ import { useAutoCycle } from '../../hooks/useAutoCycle';
 import {
   animateProgressiveHeader,
   applyScrollColorShift,
-  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
+import { applySectionReveal } from '../../hooks/useSectionReveal';
 import {
   MEDIA_VIDEOS,
   PHOTO_GALLERY,
@@ -139,19 +139,7 @@ export default function Media() {
           toAccent: '#005b94',
         });
 
-        const dirTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.media-archive-stage',
-            start: 'top 92%',
-            end: 'top 24%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        dirTl
-          .fromTo('.med-main-display-stage', { scale: 1.07, y: 26, opacity: 0.35 }, { scale: 1, y: 0, opacity: 1, duration: 0.48 }, 0.04)
-          .fromTo('.med-uniform-video-card', { y: 34, scale: 0.92, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.38, stagger: 0.05 }, 0.14);
+        applySectionReveal(arcSec, { enterFrom: 'up', stagger: 0.06 });
 
         // ── 3. BROADSHEET PRESS ARCHIVE — Shrinking Center Feature & Crossing Wings ──
         const newsSec = scopeEl.querySelector('.media-news-stage');
@@ -163,21 +151,7 @@ export default function Media() {
           fromAccent: '#005b94',
           toAccent: '#097c7c',
         });
-
-        const newsTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.media-news-stage',
-            start: 'top 92%',
-            end: 'top 22%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        newsTl
-          .fromTo('.news-opposing-stage', { scale: 1.08, y: 28, opacity: 0.35 }, { scale: 1, y: 0, opacity: 1, duration: 0.48 }, 0.04)
-          .fromTo('.news-wing-prev', { x: -56, rotate: -6, scale: 0.85, opacity: 0.3 }, { x: 0, rotate: -2, scale: 1, opacity: 0.88, duration: 0.46 }, 0.08)
-          .fromTo('.news-wing-next', { x: 56, rotate: 6, scale: 0.85, opacity: 0.3 }, { x: 0, rotate: 2, scale: 1, opacity: 0.88, duration: 0.46 }, 0.08);
+        applySectionReveal(newsSec, { enterFrom: 'up', stagger: 0.06 });
 
         // ── 4. 5-PHOTO CONTACT SHEET — Expanding Clip Aperture & Wave Tiles ──
         const galSec = scopeEl.querySelector('.media-zigzag-gallery');
@@ -186,25 +160,7 @@ export default function Media() {
           fromBg: '#ffffff',
           toBg: '#eef6fd',
         });
-
-        const galTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.media-zigzag-gallery',
-            start: 'top 92%',
-            end: 'top 22%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        galTl
-          .fromTo(
-            '.photo-shared-viewport',
-            { clipPath: 'inset(7% 9% 7% 9% round 22px)', scale: 1.07, opacity: 0.35 },
-            { clipPath: 'inset(0% 0% 0% 0% round 22px)', scale: 1, opacity: 1, duration: 0.48 },
-            0.04
-          )
-          .fromTo('.photo-mosaic-tile', { y: 36, scale: 0.88, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.38, stagger: 0.05 }, 0.16);
+        applySectionReveal(galSec, { enterFrom: 'up', stagger: 0.06 });
 
         // ── 5. CTA FINALE ──
         const ctaSec = scopeEl.querySelector('.med-cta-ribbon');
@@ -212,44 +168,7 @@ export default function Media() {
           fromGradient: 'linear-gradient(135deg, #094d7a 0%, #0a6394 55%, #0b6e80 100%)',
           toGradient: 'linear-gradient(135deg, #06395c 0%, #0a5875 55%, #0c787a 100%)',
         });
-
-        const ctaTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.med-cta-ribbon',
-            start: 'top 94%',
-            end: 'top 42%',
-            scrub: 0.45,
-            invalidateOnRefresh: true,
-          },
-        });
-        ctaTl.fromTo(
-          '.med-cta-center > *',
-          { y: 26, scale: 0.96, opacity: 0.28 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
-          0
-        );
-
-        // ── Individual entry-reveal animations for every section ──
-        animateSectionContent(scopeEl.querySelector('.media-archive-stage'), {
-          selectors: '.section-kicker, .section-heading, .media-filter-tab, .med-spotlight-banner, .med-uniform-video-card, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.media-news-stage'), {
-          selectors: '.section-kicker, .section-heading, .news-wing-card, .news-opposing-card, .news-indicator-track',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.media-zigzag-gallery'), {
-          selectors: '.section-kicker, .section-heading, .section-lead, .photo-shared-slide, .photo-mosaic-tile',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.med-cta-ribbon'), {
-          selectors: '.section-kicker, h2, p, .btn-clinical',
-          stagger: 0.05,
-          fromY: 25,
-        });
+        applySectionReveal(ctaSec, { enterFrom: 'up', stagger: 0.05 });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);

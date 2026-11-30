@@ -15,9 +15,9 @@ import {
   animateNumericCounters,
   animateProgressiveHeader,
   applyScrollColorShift,
-  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
+import { applySectionReveal } from '../../hooks/useSectionReveal';
 import {
   DOCTOR,
   ANATOMY_HOTSPOTS,
@@ -132,7 +132,7 @@ export default function Home() {
         // ── 0. UNIFIED SECTION-OVERLAP CURTAIN STACK ──
         initSectionOverlapTransitions(scopeEl, ':scope > section');
 
-        // ── 1. HERO ENTRANCE + SCROLL-DRIVEN SCALE/POSITION CONVERGENCE ──
+        // ── 1. HERO ENTRANCE (one-time mount reveal) ──
         const heroMount = gsap.timeline({ defaults: { ease: 'power3.out' } });
         heroMount
           .fromTo('.hero-editorial-kicker', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44 }, 0.02)
@@ -153,21 +153,7 @@ export default function Home() {
           start: 'top 95%',
         });
 
-        // Subtle Hero scale/position drift while scrolling toward Atlas
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: '.home-hero-stage',
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.5,
-            },
-          })
-          .to('.hero-main-frame', { scale: 0.93, x: -24, y: 40, ease: 'none' }, 0)
-          .to('.hero-companion-card', { scale: 1.04, x: 20, y: -12, ease: 'none' }, 0)
-          .to('.hero-editorial-ledger', { y: 24, ease: 'none' }, 0);
-
-        // ── 2. ANATOMY STAGE — Progressive Header, Dual Card Scale/Slide & Sapphire->Teal Color Shift ──
+        // ── 2. ANATOMY STAGE — Progressive Header + Color Shift ──
         const anatSec = scopeEl.querySelector('.home-anatomy-stage');
         animateProgressiveHeader(anatSec);
         applyScrollColorShift(anatSec, {
@@ -177,48 +163,18 @@ export default function Home() {
           fromAccent: '#f0c975',
           toAccent: '#7ec8f0',
         });
+        applySectionReveal(anatSec, { enterFrom: 'up', stagger: 0.06 });
 
-        const anatTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.home-anatomy-stage',
-            start: 'top 92%',
-            end: 'top 24%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        anatTl
-          .fromTo('.anat-rail-tab', { y: 24, scale: 0.92, opacity: 0.25 }, { y: 0, scale: 1, opacity: 1, duration: 0.3, stagger: 0.05 }, 0.02)
-          .fromTo('.anatomy-diagram-stage', { x: -58, scale: 1.07, opacity: 0.3 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.08)
-          .fromTo('.anat-matched-frame', { x: 58, scale: 0.86, opacity: 0.3 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.1)
-          .fromTo('.anatomy-dossier-bar', { y: 36, scale: 0.94, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.4 }, 0.22);
-
-        // ── 3. DEVICES GALLERY — Large Shrinking Primary + Expanding Crossing Secondary + Mint->Azure Color Shift ──
+        // ── 3. DEVICES GALLERY — Progressive Header + Color Shift ──
         const devSec = scopeEl.querySelector('.home-devices-stage');
         animateProgressiveHeader(devSec);
         applyScrollColorShift(devSec?.querySelector('.devices-mint-band'), {
           fromGradient: 'linear-gradient(168deg, #ffffff 0%, #eaf6f3 52%, #f4f9fe 100%)',
           toGradient: 'linear-gradient(168deg, #f1f8fe 0%, #def0fa 52%, #e8f6f3 100%)',
         });
+        applySectionReveal(devSec, { enterFrom: 'up', stagger: 0.06 });
 
-        const devTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.home-devices-stage',
-            start: 'top 92%',
-            end: 'top 24%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        devTl
-          .fromTo('.dev-h-tab', { y: 20, scale: 0.94, opacity: 0.25 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, stagger: 0.04 }, 0)
-          .fromTo('.dev-primary-stage', { x: 46, y: -26, scale: 1.09, opacity: 0.35 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.5 }, 0.08)
-          .fromTo('.dev-secondary-preview', { x: -46, y: 34, scale: 0.84, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.5 }, 0.12)
-          .fromTo('.dev-spec-bar', { y: 32, scale: 0.95, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.38 }, 0.26);
-
-        // ── 4. LEGACY 4-PHOTO MOSAIC — Staggered Shrink & Corner-to-Grid Settlement ──
+        // ── 4. LEGACY MOSAIC — Progressive Header + Color Shift ──
         const legSec = scopeEl.querySelector('.home-legacy-stage');
         animateProgressiveHeader(legSec);
         applyScrollColorShift(legSec, {
@@ -228,25 +184,9 @@ export default function Home() {
           fromAccent: '#b8821c',
           toAccent: '#005b94',
         });
+        applySectionReveal(legSec, { enterFrom: 'up', stagger: 0.06 });
 
-        const legTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.home-legacy-stage',
-            start: 'top 92%',
-            end: 'top 22%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        legTl
-          .fromTo('.collage-tile-0', { x: 36, y: 28, scale: 1.08, opacity: 0.35 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.04)
-          .fromTo('.collage-tile-1', { x: 58, y: -28, scale: 0.84, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.08)
-          .fromTo('.collage-tile-2', { x: -58, y: 34, scale: 0.86, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.12)
-          .fromTo('.collage-tile-3', { x: 48, y: 40, scale: 0.88, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.16)
-          .fromTo('.legacy-editorial-rail', { y: 30, scale: 0.95, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.38 }, 0.28);
-
-        // ── 5. CLINICAL CINEMA — Oversized Widescreen Shrink & Unfold + Asymmetric Filmstrip Stagger ──
+        // ── 5. CLINICAL CINEMA — Progressive Header + Color Shift ──
         const cinSec = scopeEl.querySelector('.home-cinema-stage');
         animateProgressiveHeader(cinSec);
         applyScrollColorShift(cinSec, {
@@ -256,32 +196,9 @@ export default function Home() {
           fromAccent: '#f0c975',
           toAccent: '#86e3e3',
         });
+        applySectionReveal(cinSec, { enterFrom: 'up', stagger: 0.06 });
 
-        const cinTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.home-cinema-stage',
-            start: 'top 92%',
-            end: 'top 22%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        cinTl
-          .fromTo(
-            '.cinema-widescreen-player',
-            { clipPath: 'inset(8% 12% 8% 12% round 24px)', scale: 1.09, y: 28, opacity: 0.35 },
-            { clipPath: 'inset(0% 0% 0% 0% round 24px)', scale: 1, y: 0, opacity: 1, duration: 0.48 },
-            0.04
-          )
-          .fromTo(
-            '.cinema-filmstrip-item',
-            { y: 42, scale: 0.88, opacity: 0.3 },
-            { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.06 },
-            0.2
-          );
-
-        // ── 6. CONSULTATION CLOSING STAGE ──
+        // ── 6. CONSULTATION RIBBON — Color Shift ──
         const ctaSec = scopeEl.querySelector('.home-consult-ribbon');
         applyScrollColorShift(ctaSec, {
           fromGradient: 'linear-gradient(135deg, #0b6b78 0%, #094d7a 100%)',
@@ -290,49 +207,7 @@ export default function Home() {
           fromAccent: '#f0c975',
           toAccent: '#7ec8f0',
         });
-
-        const ribbonTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.home-consult-ribbon',
-            start: 'top 94%',
-            end: 'top 42%',
-            scrub: 0.45,
-            invalidateOnRefresh: true,
-          },
-        });
-        ribbonTl.fromTo(
-          '.consult-ribbon-center > *',
-          { y: 28, scale: 0.96, opacity: 0.28 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.08 },
-          0
-        );
-
-        // ── Individual entry-reveal animations for every section ──
-        animateSectionContent(scopeEl.querySelector('.home-anatomy-stage'), {
-          selectors: '.section-kicker, .section-heading, .section-lead, .anat-rail-tab, .anatomy-diagram-stage, .anat-matched-frame, .anatomy-dossier-bar, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.home-devices-stage'), {
-          selectors: '.section-kicker, .section-heading, .dev-h-tab, .dev-primary-stage, .dev-secondary-preview, .dev-spec-bar, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.home-legacy-stage'), {
-          selectors: '.section-kicker, .section-heading, .collage-tile, .legacy-editorial-rail, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.home-cinema-stage'), {
-          selectors: '.section-kicker, .section-heading, .cinema-widescreen-player, .cinema-filmstrip-item, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.home-consult-ribbon'), {
-          selectors: '.section-kicker, h2, p, .btn-clinical',
-          stagger: 0.05,
-          fromY: 25,
-        });
+        applySectionReveal(ctaSec, { enterFrom: 'up', stagger: 0.05 });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
@@ -358,7 +233,7 @@ export default function Home() {
         />
 
         <div className="container home-z1">
-          <div className="hero-masthead-center">
+            <div className="hero-masthead-center">
             <div className="hero-editorial-kicker">
               Padma Shri 2016 · Chairman, Interventional Cardiology
             </div>
@@ -465,7 +340,7 @@ export default function Home() {
         <SectionBackground variant="valve-harmonics" theme="dark" focalX={0.5} focalY={0.48} />
 
         <div className="container home-z1">
-          <div className="stage-header-center anat-section-header">
+            <div className="stage-header-center anat-section-header">
             <div className="section-kicker section-kicker--light">Interactive Cardiac Atlas</div>
             <SplitHeading
               as="h2"
@@ -598,7 +473,7 @@ export default function Home() {
         <SectionBackground variant="vascular-flow" theme="light" />
 
         <div className="container home-z1">
-          <div className="stage-header-row dev-wide-header">
+            <div className="stage-header-row dev-wide-header">
             <div>
               <div className="section-kicker">Pioneering Technologies</div>
               <SplitHeading as="h2" className="section-heading" text="Devices & Catheter Breakthroughs" />
@@ -747,7 +622,7 @@ export default function Home() {
         />
 
         <div className="container home-z1">
-          <div className="stage-header-row leg-section-header">
+            <div className="stage-header-row leg-section-header">
             <div>
               <div className="section-kicker">National Honor &amp; Heritage</div>
               <SplitHeading
@@ -830,7 +705,7 @@ export default function Home() {
         />
 
         <div className="container home-z1">
-          <div className="stage-header-row cin-section-header">
+            <div className="stage-header-row cin-section-header">
             <div>
               <div className="section-kicker section-kicker--light">Watch &amp; Learn</div>
               <SplitHeading
@@ -950,7 +825,7 @@ export default function Home() {
         <HeartAnimation variant="ecg" />
 
         <div className="container home-z1">
-          <div className="consult-ribbon-center">
+            <div className="consult-ribbon-center">
             <span className="section-kicker section-kicker--light">Medanta – The Medicity · Gurugram</span>
             <h2>Consult Dr. Praveen Chandra at Medanta</h2>
             <p className="tabular-nums">

@@ -12,9 +12,9 @@ import { useAutoCycle } from '../../hooks/useAutoCycle';
 import {
   animateProgressiveHeader,
   applyScrollColorShift,
-  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
+import { applySectionReveal } from '../../hooks/useSectionReveal';
 import { CONTACT_INFO } from '../../data/doctorData';
 import './Contact.css';
 
@@ -112,19 +112,7 @@ export default function Contact() {
           toAccent: '#005b94',
         });
 
-        const hubTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.cnt-hub-stage',
-            start: 'top 92%',
-            end: 'top 24%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        hubTl
-          .fromTo('.transit-tab-btn', { y: 18, scale: 0.94, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.3, stagger: 0.05 }, 0.04)
-          .fromTo('.cnt-map-frame', { scale: 1.06, y: 28, opacity: 0.35 }, { scale: 1, y: 0, opacity: 1, duration: 0.48 }, 0.1);
+        applySectionReveal(hubSec, { enterFrom: 'up', stagger: 0.06 });
 
         // ── 3. PRE-VISIT CHECKLIST & INTERNATIONAL CARE ──
         const prepSec = scopeEl.querySelector('.cnt-prep-stage');
@@ -133,27 +121,7 @@ export default function Contact() {
           fromGradient: 'linear-gradient(180deg, #f5f9fd 0%, #ffffff 100%)',
           toGradient: 'linear-gradient(180deg, #eaf6f3 0%, #f3f9fe 100%)',
         });
-
-        const prepTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.cnt-prep-stage',
-            start: 'top 92%',
-            end: 'top 24%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        const rows = gsap.utils.toArray('.cnt-check-row');
-        rows.forEach((row, idx) => {
-          prepTl.fromTo(
-            row,
-            { x: idx % 2 === 0 ? -38 : 38, y: 18, scale: 0.92, opacity: 0.3 },
-            { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.38 },
-            0.04 + idx * 0.04
-          );
-        });
-        prepTl.fromTo('.cnt-intl-banner', { y: 30, scale: 1.04, opacity: 0.32 }, { y: 0, scale: 1, opacity: 1, duration: 0.44 }, 0.2);
+        applySectionReveal(prepSec, { enterFrom: 'up', stagger: 0.06 });
 
         // ── 4. 24/7 EMERGENCY FINALE ──
         const emgSec = scopeEl.querySelector('.cnt-emergency-band');
@@ -161,39 +129,8 @@ export default function Contact() {
           fromGradient: 'linear-gradient(155deg, #05223a 0%, #083d66 60%, #0a5870 100%)',
           toGradient: 'linear-gradient(155deg, #082e4d 0%, #0a5172 60%, #0d7279 100%)',
         });
+        applySectionReveal(emgSec, { enterFrom: 'up', stagger: 0.05 });
 
-        const emgTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.cnt-emergency-band',
-            start: 'top 94%',
-            end: 'top 42%',
-            scrub: 0.45,
-            invalidateOnRefresh: true,
-          },
-        });
-        emgTl.fromTo(
-          '.cnt-emergency-center > *',
-          { y: 26, scale: 0.96, opacity: 0.28 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
-          0
-        );
-
-        // ── Individual entry-reveal animations for every section ──
-        animateSectionContent(scopeEl.querySelector('.cnt-hub-stage'), {
-          selectors: '.section-kicker, .section-heading, .section-lead, .transit-tab-btn, .cnt-map-frame, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.cnt-prep-stage'), {
-          selectors: '.section-kicker, .section-heading, .section-lead, .cnt-check-row, .cnt-intl-banner, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.cnt-emergency-band'), {
-          selectors: '.section-kicker, h2, p, .btn-clinical',
-          stagger: 0.05,
-          fromY: 25,
-        });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);

@@ -14,9 +14,9 @@ import {
   animateNumericCounters,
   animateProgressiveHeader,
   applyScrollColorShift,
-  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
+import { applySectionReveal } from '../../hooks/useSectionReveal';
 import { TREATMENTS, CONTACT_INFO } from '../../data/doctorData';
 import './Treatments.css';
 
@@ -163,20 +163,7 @@ export default function Treatments() {
           toAccent: '#097c7c',
         });
 
-        const dirTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.trt-directory-stage',
-            start: 'top 92%',
-            end: 'top 24%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        dirTl
-          .fromTo('.dir-h-tab', { y: 20, scale: 0.93, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, stagger: 0.04 }, 0)
-          .fromTo('.dir-stage-plate', { scale: 1.08, y: 26, opacity: 0.35 }, { scale: 1, y: 0, opacity: 1, duration: 0.48 }, 0.08)
-          .fromTo('.dir-protocol-bar', { y: 30, scale: 0.95, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.4 }, 0.22);
+        applySectionReveal(dirSec, { enterFrom: 'up', stagger: 0.06 });
 
         // ── 3. CATALOG INTRO BAND ──
         const introBand = scopeEl.querySelector('.trt-catalog-intro-band');
@@ -185,76 +172,41 @@ export default function Treatments() {
           fromBg: '#ffffff',
           toBg: '#f3f9fe',
         });
+        applySectionReveal(introBand, { enterFrom: 'up', stagger: 0.05 });
 
-        // ── 4. CATALOG BANDS — Complementary color shifts + shrink-to-position & crossing duo spreads ──
+        // ── 4. CATALOG BANDS — Complementary color shifts + per-band reveal ──
         const iceBands = gsap.utils.toArray('.trt-band-shell--ice');
-        iceBands.forEach((b) =>
-          applyScrollColorShift(b, { fromBg: '#f5f9fd', toBg: '#e4f0fa', accentSelector: '.trt-cat-meta', fromAccent: '#005b94', toAccent: '#097c7c' })
-        );
+        iceBands.forEach((b) => {
+          applyScrollColorShift(b, { fromBg: '#f5f9fd', toBg: '#e4f0fa', accentSelector: '.trt-cat-meta', fromAccent: '#005b94', toAccent: '#097c7c' });
+          applySectionReveal(b, { enterFrom: 'up', stagger: 0.05 });
+        });
         const whiteBands = gsap.utils.toArray('.trt-band-shell--white');
-        whiteBands.forEach((b) =>
-          applyScrollColorShift(b, { fromBg: '#ffffff', toBg: '#f0f7fc' })
-        );
+        whiteBands.forEach((b) => {
+          applyScrollColorShift(b, { fromBg: '#ffffff', toBg: '#f0f7fc' });
+          applySectionReveal(b, { enterFrom: 'up', stagger: 0.05 });
+        });
         const stoneBands = gsap.utils.toArray('.trt-band-shell--stone');
-        stoneBands.forEach((b) =>
-          applyScrollColorShift(b, { fromBg: '#f6f4ef', toBg: '#eaf3fa' })
-        );
+        stoneBands.forEach((b) => {
+          applyScrollColorShift(b, { fromBg: '#f6f4ef', toBg: '#eaf3fa' });
+          applySectionReveal(b, { enterFrom: 'up', stagger: 0.05 });
+        });
         const sapphireBands = gsap.utils.toArray('.trt-band-shell--sapphire');
-        sapphireBands.forEach((b) =>
+        sapphireBands.forEach((b) => {
           applyScrollColorShift(b, {
             fromGradient: 'linear-gradient(155deg, #05223a 0%, #083d66 60%, #0a5870 100%)',
             toGradient: 'linear-gradient(155deg, #04192b 0%, #094c6e 60%, #0d6d76 100%)',
-          })
-        );
+          });
+          applySectionReveal(b, { enterFrom: 'up', stagger: 0.05 });
+        });
 
         const stackedFeatures = gsap.utils.toArray('.trt-stacked-feature');
         stackedFeatures.forEach((panel) => {
-          const visual = panel.querySelector('.trt-stacked-visual');
-          const points = panel.querySelectorAll('.trt-cat-points li');
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: panel,
-              start: 'top 92%',
-              end: 'top 24%',
-              scrub: 0.48,
-              invalidateOnRefresh: true,
-            },
-          });
-          tl.fromTo(panel, { scale: 1.06, y: 26, opacity: 0.35 }, { scale: 1, y: 0, opacity: 1, duration: 0.46 }, 0);
-          if (visual) {
-            tl.fromTo(visual, { scale: 1.07 }, { scale: 1, duration: 0.48 }, 0.04);
-          }
-          if (points.length) {
-            tl.fromTo(points, { x: -20, opacity: 0.3 }, { x: 0, opacity: 1, duration: 0.32, stagger: 0.05 }, 0.16);
-          }
+          applySectionReveal(panel, { enterFrom: 'up', stagger: 0.05 });
         });
 
         const duoSpreads = gsap.utils.toArray('.trt-duo-spread');
         duoSpreads.forEach((spread) => {
-          const cols = spread.querySelectorAll('.trt-duo-col');
-          if (cols.length === 2) {
-            const isRev = spread.classList.contains('is-reversed');
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: spread,
-                start: 'top 92%',
-                end: 'top 24%',
-                scrub: 0.48,
-                invalidateOnRefresh: true,
-              },
-            });
-            tl.fromTo(
-              cols[0],
-              { x: -50, y: isRev ? 28 : -16, scale: isRev ? 0.86 : 1.07, opacity: 0.32 },
-              { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.48 },
-              0.02
-            ).fromTo(
-              cols[1],
-              { x: 50, y: isRev ? -16 : 28, scale: isRev ? 1.07 : 0.86, opacity: 0.32 },
-              { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.48 },
-              0.06
-            );
-          }
+          applySectionReveal(spread, { enterFrom: 'up', stagger: 0.05 });
         });
 
         // ── 5. COMPARISON STAGE & APPOINTMENT BANNER ──
@@ -264,57 +216,14 @@ export default function Treatments() {
           fromGradient: 'linear-gradient(180deg, #f6f4ef 0%, #ffffff 100%)',
           toGradient: 'linear-gradient(180deg, #edf4fa 0%, #f5f9fd 100%)',
         });
+        applySectionReveal(cmpSec, { enterFrom: 'up', stagger: 0.05 });
 
         const apptSec = scopeEl.querySelector('.trt-appointment-banner');
         applyScrollColorShift(apptSec, {
           fromGradient: 'linear-gradient(155deg, #05223a 0%, #083d66 60%, #0a5870 100%)',
           toGradient: 'linear-gradient(155deg, #07385c 0%, #0a5275 60%, #0c747a 100%)',
         });
-
-        const apptTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.trt-appointment-banner',
-            start: 'top 94%',
-            end: 'top 40%',
-            scrub: 0.45,
-            invalidateOnRefresh: true,
-          },
-        });
-        apptTl.fromTo(
-          '.trt-appointment-content > *',
-          { y: 26, scale: 0.96, opacity: 0.28 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
-          0
-        );
-
-        // ── Individual entry-reveal animations for every section ──
-        animateSectionContent(scopeEl.querySelector('.trt-directory-stage'), {
-          selectors: '.section-kicker, .section-heading, .section-lead, .dir-h-tab, .dir-stage-plate, .dir-protocol-bar, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.trt-catalog-intro-band'), {
-          selectors: '.section-kicker, .section-heading, .section-lead',
-          stagger: 0.05,
-          fromY: 25,
-        });
-        scopeEl.querySelectorAll('.trt-band-shell').forEach((band) => {
-          animateSectionContent(band, {
-            selectors: '.section-kicker, .section-heading, .section-lead, .trt-cat-meta, h3, .trt-cat-sub, p, .trt-cat-points li, .btn-clinical, .trt-stacked-visual, .trt-duo-copy',
-            stagger: 0.05,
-            fromY: 25,
-          });
-        });
-        animateSectionContent(scopeEl.querySelector('.trt-compare-stage'), {
-          selectors: '.section-kicker, .section-heading, .comp-param-btn, .comp-duel-col, .comp-duel-divider, .trt-table-open tr',
-          stagger: 0.05,
-          fromY: 25,
-        });
-        animateSectionContent(scopeEl.querySelector('.trt-appointment-banner'), {
-          selectors: '.section-kicker, .trt-appt-heading, .trt-appt-desc, .trt-appt-actions > *, .trt-appt-footnote',
-          stagger: 0.05,
-          fromY: 25,
-        });
+        applySectionReveal(apptSec, { enterFrom: 'up', stagger: 0.05 });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);

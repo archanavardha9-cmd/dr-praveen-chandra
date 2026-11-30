@@ -13,9 +13,9 @@ import { useAutoCycle } from '../../hooks/useAutoCycle';
 import {
   animateProgressiveHeader,
   applyScrollColorShift,
-  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
+import { applySectionReveal } from '../../hooks/useSectionReveal';
 import {
   DOCTOR,
   QUALIFICATIONS,
@@ -136,24 +136,9 @@ export default function About() {
           toAccent: '#097c7c',
         });
 
-        const careerTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.about-career-stage',
-            start: 'top 92%',
-            end: 'top 24%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
+        applySectionReveal(careerSec, { enterFrom: 'up', stagger: 0.06 });
 
-        careerTl
-          .fromTo('.career-era-tab', { y: 20, scale: 0.94, opacity: 0.25 }, { y: 0, scale: 1, opacity: 1, duration: 0.3, stagger: 0.05 }, 0.02)
-          .fromTo('.career-triptych-card:nth-child(1)', { x: -32, y: 44, scale: 0.86, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.08)
-          .fromTo('.career-triptych-card:nth-child(2)', { y: -22, scale: 1.08, opacity: 0.35 }, { y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.1)
-          .fromTo('.career-triptych-card:nth-child(3)', { x: 32, y: 52, scale: 0.86, opacity: 0.3 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.46 }, 0.12)
-          .fromTo('.career-era-detail-bar', { y: 28, scale: 0.95, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.38 }, 0.24);
-
-        // ── 3. ACADEMIC & FELLOWSHIPS — Sequential alternating slide + Sapphire->Teal Color Shift ──
+        // ── 3. ACADEMIC & FELLOWSHIPS — Progressive Header + Color Shift ──
         const acadSec = scopeEl.querySelector('.about-academic-stage');
         animateProgressiveHeader(acadSec);
         applyScrollColorShift(acadSec, {
@@ -163,22 +148,9 @@ export default function About() {
           fromAccent: '#f0c975',
           toAccent: '#7ec8f0',
         });
+        applySectionReveal(acadSec, { enterFrom: 'up', stagger: 0.06 });
 
-        const acadTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.about-academic-stage',
-            start: 'top 92%',
-            end: 'top 22%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        acadTl
-          .fromTo('.acad-degree-row', { x: -42, scale: 0.96, opacity: 0.28 }, { x: 0, scale: 1, opacity: 1, duration: 0.36, stagger: 0.06 }, 0.04)
-          .fromTo('.acad-fellow-panel', { y: 36, scale: 0.9, opacity: 0.3 }, { y: 0, scale: 1, opacity: 1, duration: 0.44 }, 0.16);
-
-        // ── 4. HONORS & FIRSTS — Opposing Shrink & Grow Dual Plates ──
+        // ── 4. HONORS & FIRSTS — Progressive Header + Color Shift ──
         const ledgerSec = scopeEl.querySelector('.about-ledger-stage');
         animateProgressiveHeader(ledgerSec);
         applyScrollColorShift(ledgerSec, {
@@ -188,21 +160,7 @@ export default function About() {
           fromAccent: '#b8821c',
           toAccent: '#005b94',
         });
-
-        const ledgerTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.about-ledger-stage',
-            start: 'top 92%',
-            end: 'top 22%',
-            scrub: 0.48,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        ledgerTl
-          .fromTo('.ledger-stage-visual', { x: 34, scale: 1.07, opacity: 0.35 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.04)
-          .fromTo('.ledger-companion-visual', { x: -34, scale: 0.85, opacity: 0.3 }, { x: 0, scale: 1, opacity: 1, duration: 0.48 }, 0.08)
-          .fromTo('.ledger-select-card', { y: 26, scale: 0.94, opacity: 0.28 }, { y: 0, scale: 1, opacity: 1, duration: 0.36, stagger: 0.04 }, 0.22);
+        applySectionReveal(ledgerSec, { enterFrom: 'up', stagger: 0.06 });
 
         // ── 5. CTA FINALE ──
         const ctaSec = scopeEl.querySelector('.about-cta-ribbon');
@@ -210,44 +168,7 @@ export default function About() {
           fromGradient: 'linear-gradient(135deg, #094d7a 0%, #0a6394 55%, #0b6e80 100%)',
           toGradient: 'linear-gradient(135deg, #063d61 0%, #0a5875 55%, #0c787a 100%)',
         });
-
-        const ctaTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.about-cta-ribbon',
-            start: 'top 94%',
-            end: 'top 42%',
-            scrub: 0.45,
-            invalidateOnRefresh: true,
-          },
-        });
-        ctaTl.fromTo(
-          '.about-cta-center > *',
-          { y: 26, scale: 0.96, opacity: 0.28 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.08 },
-          0
-        );
-
-        // ── Individual entry-reveal animations for every section ──
-        animateSectionContent(scopeEl.querySelector('.about-career-stage'), {
-          selectors: '.section-kicker, .section-heading, .section-lead, .career-era-tab, .career-triptych-card, .career-era-detail-bar, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.about-academic-stage'), {
-          selectors: '.section-kicker, .section-heading, .section-lead, .acad-degree-row, .acad-fellow-panel, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.about-ledger-stage'), {
-          selectors: '.section-kicker, .section-heading, .ledger-filter-tab, .ledger-stage-visual, .ledger-companion-visual, .ledger-select-card, .btn-clinical',
-          stagger: 0.06,
-          fromY: 30,
-        });
-        animateSectionContent(scopeEl.querySelector('.about-cta-ribbon'), {
-          selectors: '.section-kicker, h2, p, .btn-clinical, .Link',
-          stagger: 0.05,
-          fromY: 25,
-        });
+        applySectionReveal(ctaSec, { enterFrom: 'up', stagger: 0.05 });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
