@@ -15,6 +15,7 @@ import {
   animateNumericCounters,
   animateProgressiveHeader,
   applyScrollColorShift,
+  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
 import {
@@ -305,6 +306,33 @@ export default function Home() {
           { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.08 },
           0
         );
+
+        // ── Individual entry-reveal animations for every section ──
+        animateSectionContent(scopeEl.querySelector('.home-anatomy-stage'), {
+          selectors: '.section-kicker, .section-heading, .section-lead, .anat-rail-tab, .anatomy-diagram-stage, .anat-matched-frame, .anatomy-dossier-bar, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.home-devices-stage'), {
+          selectors: '.section-kicker, .section-heading, .dev-h-tab, .dev-primary-stage, .dev-secondary-preview, .dev-spec-bar, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.home-legacy-stage'), {
+          selectors: '.section-kicker, .section-heading, .collage-tile, .legacy-editorial-rail, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.home-cinema-stage'), {
+          selectors: '.section-kicker, .section-heading, .cinema-widescreen-player, .cinema-filmstrip-item, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.home-consult-ribbon'), {
+          selectors: '.section-kicker, h2, p, .btn-clinical',
+          stagger: 0.05,
+          fromY: 25,
+        });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);

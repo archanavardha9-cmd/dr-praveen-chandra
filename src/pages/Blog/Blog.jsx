@@ -10,6 +10,7 @@ import HeartAnimation from '../../components/backgrounds/HeartAnimation';
 import {
   animateProgressiveHeader,
   applyScrollColorShift,
+  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
 import { BLOG_POSTS } from '../../data/blogData';
@@ -133,6 +134,18 @@ export default function Blog() {
           { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
           0
         );
+
+        // ── Individual entry-reveal animations for featured + CTA sections ──
+        animateSectionContent(scopeEl.querySelector('.blog-featured-stage'), {
+          selectors: '.blog-filter-tab, .blog-lead-visual-duo, .blog-lead-bar, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.blog-cta-ribbon'), {
+          selectors: '.section-kicker, h2, p, .btn-clinical',
+          stagger: 0.05,
+          fromY: 25,
+        });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);
@@ -186,6 +199,13 @@ export default function Blog() {
             }
           );
         }
+
+        // ── Individual entry-reveal animations for listing section ──
+        animateSectionContent(scopeEl.querySelector('.blog-listing-stage'), {
+          selectors: '.section-kicker, .section-heading, .blog-dir-head > *, .blog-compact-card, .pagination-btn, .pagination-num',
+          stagger: 0.06,
+          fromY: 30,
+        });
       }, scopeEl);
 
       ScrollTrigger.refresh();

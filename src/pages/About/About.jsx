@@ -13,6 +13,7 @@ import { useAutoCycle } from '../../hooks/useAutoCycle';
 import {
   animateProgressiveHeader,
   applyScrollColorShift,
+  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
 import {
@@ -225,6 +226,28 @@ export default function About() {
           { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.08 },
           0
         );
+
+        // ── Individual entry-reveal animations for every section ──
+        animateSectionContent(scopeEl.querySelector('.about-career-stage'), {
+          selectors: '.section-kicker, .section-heading, .section-lead, .career-era-tab, .career-triptych-card, .career-era-detail-bar, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.about-academic-stage'), {
+          selectors: '.section-kicker, .section-heading, .section-lead, .acad-degree-row, .acad-fellow-panel, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.about-ledger-stage'), {
+          selectors: '.section-kicker, .section-heading, .ledger-filter-tab, .ledger-stage-visual, .ledger-companion-visual, .ledger-select-card, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.about-cta-ribbon'), {
+          selectors: '.section-kicker, h2, p, .btn-clinical, .Link',
+          stagger: 0.05,
+          fromY: 25,
+        });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);

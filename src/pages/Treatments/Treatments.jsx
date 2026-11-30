@@ -14,6 +14,7 @@ import {
   animateNumericCounters,
   animateProgressiveHeader,
   applyScrollColorShift,
+  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
 import { TREATMENTS, CONTACT_INFO } from '../../data/doctorData';
@@ -285,6 +286,35 @@ export default function Treatments() {
           { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
           0
         );
+
+        // ── Individual entry-reveal animations for every section ──
+        animateSectionContent(scopeEl.querySelector('.trt-directory-stage'), {
+          selectors: '.section-kicker, .section-heading, .section-lead, .dir-h-tab, .dir-stage-plate, .dir-protocol-bar, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.trt-catalog-intro-band'), {
+          selectors: '.section-kicker, .section-heading, .section-lead',
+          stagger: 0.05,
+          fromY: 25,
+        });
+        scopeEl.querySelectorAll('.trt-band-shell').forEach((band) => {
+          animateSectionContent(band, {
+            selectors: '.section-kicker, .section-heading, .section-lead, .trt-cat-meta, h3, .trt-cat-sub, p, .trt-cat-points li, .btn-clinical, .trt-stacked-visual, .trt-duo-copy',
+            stagger: 0.05,
+            fromY: 25,
+          });
+        });
+        animateSectionContent(scopeEl.querySelector('.trt-compare-stage'), {
+          selectors: '.section-kicker, .section-heading, .comp-param-btn, .comp-duel-col, .comp-duel-divider, .trt-table-open tr',
+          stagger: 0.05,
+          fromY: 25,
+        });
+        animateSectionContent(scopeEl.querySelector('.trt-appointment-banner'), {
+          selectors: '.section-kicker, .trt-appt-heading, .trt-appt-desc, .trt-appt-actions > *, .trt-appt-footnote',
+          stagger: 0.05,
+          fromY: 25,
+        });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);

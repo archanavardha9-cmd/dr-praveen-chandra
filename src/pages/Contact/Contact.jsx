@@ -12,6 +12,7 @@ import { useAutoCycle } from '../../hooks/useAutoCycle';
 import {
   animateProgressiveHeader,
   applyScrollColorShift,
+  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
 import { CONTACT_INFO } from '../../data/doctorData';
@@ -176,6 +177,23 @@ export default function Contact() {
           { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
           0
         );
+
+        // ── Individual entry-reveal animations for every section ──
+        animateSectionContent(scopeEl.querySelector('.cnt-hub-stage'), {
+          selectors: '.section-kicker, .section-heading, .section-lead, .transit-tab-btn, .cnt-map-frame, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.cnt-prep-stage'), {
+          selectors: '.section-kicker, .section-heading, .section-lead, .cnt-check-row, .cnt-intl-banner, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.cnt-emergency-band'), {
+          selectors: '.section-kicker, h2, p, .btn-clinical',
+          stagger: 0.05,
+          fromY: 25,
+        });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);

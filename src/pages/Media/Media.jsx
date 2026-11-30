@@ -13,6 +13,7 @@ import { useAutoCycle } from '../../hooks/useAutoCycle';
 import {
   animateProgressiveHeader,
   applyScrollColorShift,
+  animateSectionContent,
   initSectionOverlapTransitions,
 } from '../../utils/motionHelpers';
 import {
@@ -227,6 +228,28 @@ export default function Media() {
           { y: 0, scale: 1, opacity: 1, duration: 0.4, stagger: 0.07 },
           0
         );
+
+        // ── Individual entry-reveal animations for every section ──
+        animateSectionContent(scopeEl.querySelector('.media-archive-stage'), {
+          selectors: '.section-kicker, .section-heading, .media-filter-tab, .med-spotlight-banner, .med-uniform-video-card, .btn-clinical',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.media-news-stage'), {
+          selectors: '.section-kicker, .section-heading, .news-wing-card, .news-opposing-card, .news-indicator-track',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.media-zigzag-gallery'), {
+          selectors: '.section-kicker, .section-heading, .section-lead, .photo-shared-slide, .photo-mosaic-tile',
+          stagger: 0.06,
+          fromY: 30,
+        });
+        animateSectionContent(scopeEl.querySelector('.med-cta-ribbon'), {
+          selectors: '.section-kicker, h2, p, .btn-clinical',
+          stagger: 0.05,
+          fromY: 25,
+        });
       }, scopeEl);
 
       const timer = setTimeout(() => ScrollTrigger.refresh(), 140);

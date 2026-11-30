@@ -266,3 +266,49 @@ export function initSectionOverlapTransitions(rootEl, selector = ':scope > secti
     }
   }
 }
+
+/**
+ * Entry-based reveal animation for every individual element inside a section.
+ * Elements start hidden (opacity: 0, slightly offset), then animate in one by one
+ * as they enter the viewport. Reverses on scroll up and replays on re-entry.
+ * Uses toggleActions: 'play reverse play reverse' so it never stays stuck visible.
+ */
+export function animateSectionContent(
+  sectionEl,
+  {
+    selectors =
+      '.section-kicker, .section-heading, .split-word-inner, .section-lead, p, .btn-clinical, .card, .box, .item, .tile, .row, .chip, .tab, .stat-box, .fact-box, img, ResponsiveImage, .action, .meta, .label, .value, .desc, .copy, .visual, .frame, .container > *',
+    start = 'top 88%',
+    end = 'bottom 35%',
+    stagger = 0.045,
+    fromY = 28,
+    fromX = 0,
+    fromScale = 0.94,
+    fromOpacity = 0,
+  } = {}
+) {
+  if (!sectionEl) return null;
+
+  const targets = gsap.utils.toArray(sectionEl.querySelectorAll(selectors));
+  if (!targets.length) return null;
+
+  gsap.set(targets, { opacity: fromOpacity, y: fromY, x: fromX, scale: fromScale });
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: sectionEl,
+      start,
+      end,
+      toggleActions: 'play reverse play reverse',
+    },
+  });
+
+  tl.fromTo(
+    targets,
+    { opacity: fromOpacity, y: fromY, x: fromX, scale: fromScale },
+    { opacity: 1, y: 0, x: 0, scale: 1, duration: 0.65, stagger, ease: 'power3.out' },
+    0
+  );
+
+  return tl;
+}
